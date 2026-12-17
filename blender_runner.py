@@ -1,0 +1,137 @@
+"""Backend principal de AI Film Studio: Blender por fotogramas y FFmpeg."""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+from studio import ID, atomic_json, valid_video
+
+ROOT=Path(__file__).resolve().parent
+BLENDER_DIR=ROOT/"engines"/"blender"
+
+
+def load(path):
+    data=json.loads(Path(path).read_text())
+    if data.get("schema")!=1 or data.get("engine")!="blender" or not ID.fullmatch(data["id"]):
+        raise ValueError("Manifiesto Blender inválido")
+    v=data["video"]
+    for k,low,high in (("width",320,3840),("height",180,2160),("fps",12,60)):
+        if type(v.get(k)) is not int or not low<=v[k]<=high: raise ValueError("video."+k)
+    if v["width"]%2 or v["height"]%2: raise ValueError("Dimensiones pares requeridas")
+    seen=set()
+    if not data["shots"]: raise ValueError("Sin planos")
+    for s in data["shots"]:
+        if not ID.fullmatch(s["id"]) or s["id"] in seen: raise ValueError("ID de plano inválido")
+        seen.add(s["id"])
+        if type(s["duration"]) not in (int,float) or not 0<s["duration"]<=120 or round(s["duration"]*v["fps"])<2:
+            raise ValueError("Duración inválida")
+        if s["scene"]!="mountain_station" or s["camera"]!="dolly" or type(s["seed"]) is not int:
+            raise ValueError("Plantilla, cámara o semilla no admitida")
+    return data
+
+
+def frame_valid(path,v):
+    try:
+        with Image.open(path) as im:
+            if im.size!=(v["width"],v["height"]) or im.format!="PNG": return False
+            im.verify()
+        return True
+    except (OSError,ValueError,SyntaxError): return False
+
+
+def cmd(*args):
+    subprocess.run([str(x) for x in args],check=True)
+
+
+def render(path,output,quality,device,blender,still_only=False):
+    data=load(path); v=data["video"]
+    dest=Path(output).resolve()/data["id"]/quality
+    dest.mkdir(parents=True,exist_ok=True)
+    blender=shutil.which(blender) or blender
+    version=subprocess.check_output([blender,"--version"],text=True).splitlines()[0]
+    src=b"".join(f.read_bytes() for f in sorted(BLENDER_DIR.glob("*.py")))
+    status={"project":data["id"],"engine":"blender","quality":quality,"blender":version,
+            "state":"rendering","shots":[],"final":None}
+    state=dest/"status.json";atomic_json(state,status)
+    clips=[]
+    try:
+        for s in data["shots"]:
+            total=round(s["duration"]*v["fps"])
+            sig=hashlib.sha256(json.dumps([s,v,quality,device,version],sort_keys=True).encode()+src).hexdigest()
+            folder=dest/s["id"]/sig[:16];folder.mkdir(parents=True,exist_ok=True)
+            frames=[1,round((1+total)/2),total] if still_only else list(range(1,total+1))
+            frames=sorted(set(frames))
+            item={"id":s["id"],"total_frames":total,"completed":0,"state":"rendering"}
+            status["shots"].append(item);atomic_json(state,status)
+            missing=[f for f in frames if not frame_valid(folder/f"frame_{f:06d}.png",v)]
+            # Renders de lotes pequeños: cada PNG se confirma de forma atómica.
+            for i in range(0,len(missing),12):
+                group=missing[i:i+12]
+                cmd(blender,"-b","--factory-startup","--python-exit-code","1","--python",BLENDER_DIR/"render_shot.py","--",
+                    "--project",Path(path).resolve(),"--shot",s["id"],"--output",folder,"--quality",quality,
+                    "--device",device,"--frames",",".join(map(str,group)),"--save-blend")
+                if any(not frame_valid(folder/f"frame_{f:06d}.png",v) for f in group):
+                    raise RuntimeError("Blender no terminó el lote de forma válida")
+                item["completed"]=sum(frame_valid(folder/f"frame_{f:06d}.png",v) for f in frames)
+                atomic_json(state,status)
+            item["completed"]=len(frames)
+            if still_only:
+                thumbs=[]
+                for f in frames:
+                    with Image.open(folder/f"frame_{f:06d}.png") as im:
+                        thumb=im.convert("RGB")
+                        thumb.thumbnail((480,270))
+                        thumbs.append((f,thumb))
+                tw,th=thumbs[0][1].size
+                sheet=Image.new("RGB",((tw+12)*len(thumbs)+12,th+48),(25,30,36))
+                d=ImageDraw.Draw(sheet)
+                for i,(f,thumb) in enumerate(thumbs):
+                    x=12+i*(tw+12)
+                    sheet.paste(thumb,(x,12))
+                    d.text((x,th+20),f"{s['id']} | {(f-1)/v['fps']:.2f} s",fill=(240,240,240),font=ImageFont.load_default(size=16))
+                sheet.save(folder/"review.jpg",quality=92)
+                item["state"]="stills_ready";item["folder"]=str(folder);item["review"]=str(folder/"review.jpg");atomic_json(state,status)
+                continue
+            target=folder/"shot.mp4"
+            if not valid_video(target,v,total):
+                tmp=folder/"shot.partial.mp4"
+                cmd("ffmpeg","-v","error","-y","-framerate",v["fps"],"-start_number","1","-i",folder/"frame_%06d.png",
+                    "-frames:v",total,"-c:v","libx264","-pix_fmt","yuv420p","-crf",18,"-movflags","+faststart",tmp)
+                if not valid_video(tmp,v,total): raise RuntimeError("Clip inválido")
+                tmp.replace(target)
+            item["state"]="done" if missing else "cached";item["clip"]=str(target);clips.append(target)
+            atomic_json(state,status)
+        if still_only: status["state"]="stills_ready";return
+        # Copia rutas relativas controladas para concatenar sin interpolación de comandos.
+        assembly=dest/"assembly";assembly.mkdir(exist_ok=True)
+        for i,c in enumerate(clips):
+            shutil.copyfile(c,assembly/f"clip_{i:04d}.mp4")
+        listing=assembly/"concat.txt"
+        listing.write_text("\n".join(f"file 'clip_{i:04d}.mp4'" for i in range(len(clips)))+"\n")
+        tmp=dest/"film.partial.mp4"
+        cmd("ffmpeg","-v","error","-y","-f","concat","-safe","1","-i",listing,"-c","copy","-movflags","+faststart",tmp)
+        if not valid_video(tmp,v,sum(x["total_frames"] for x in status["shots"])):raise RuntimeError("Montaje inválido")
+        tmp.replace(dest/"film.mp4");status.update(state="done",final=str(dest/"film.mp4"))
+    except Exception as exc:
+        status.update(state="error",error=str(exc));raise
+    finally:
+        atomic_json(state,status)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("command",choices=["validate","stills","render"])
+    p.add_argument("--project",default="projects/blender_demo/project.json")
+    p.add_argument("--output",default="renders")
+    p.add_argument("--quality",choices=["preview","final"],default="preview")
+    p.add_argument("--device",choices=["CPU","GPU"],default="CPU")
+    p.add_argument("--blender",default=os.environ.get("BLENDER","blender"))
+    a=p.parse_args()
+    if a.command=="validate": print(f"{len(load(a.project)['shots'])} planos Blender válidos")
+    else: render(a.project,a.output,a.quality,a.device,a.blender,a.command=="stills")
+
+
+if __name__=="__main__": main()

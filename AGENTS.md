@@ -2,12 +2,15 @@
 
 ## Objetivo
 Crear un sistema reutilizable de producción audiovisual, no un video aislado.
+Blender es el motor principal. Three.js del taller privado sigue independiente;
+Pillow queda como motor auxiliar. Antes de diseñar un plano lee docs/DIRECCION_ARTISTICA.md.
 Preservar compatibilidad con Colab gratuito y no usar APIs de pago.
 ChatGPT actúa como director; el productor decide cuándo ejecutar y aprobar.
 
 ## Ciclo de trabajo
 1. Lee README.md, ops/tasks.json y el manifiesto del proyecto.
-2. Escoge solo la tarea que el productor/director haya aprobado.
+2. Identifica el motor apropiado; Blender es el predeterminado para cinematografía.
+   Escoge solo la tarea que el productor/director haya aprobado.
 3. Trabaja en una rama de trabajo, nunca sobreescribas main ni fuerces pushes.
 4. Implementa cambios pequeños, reproducibles y con pruebas.
 5. Ejecuta `python -m unittest discover -s tests -v` y una prueba corta antes de

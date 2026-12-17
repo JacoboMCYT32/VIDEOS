@@ -1,9 +1,34 @@
-# AI Film Studio — V1
+# AI Film Studio — Blender principal + motores ligeros
 
 Sistema de producción semiautomatizada de videos con ChatGPT, Antigravity,
 GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
-## Comenzar en Google Colab
+## Motor principal: Blender
+
+La carpeta privada taller-3d es nuestra referencia de dirección artística.
+Consulta [la guía de producción](docs/DIRECCION_ARTISTICA.md).
+El motor Blender crea una maqueta original, cámara animada, figura articulada
+por jerarquías, luces físicas, materiales, un .blend editable y PNG reanudables.
+Primero valida los fotogramas antes de ejecutar el render. No necesitamos APIs.
+El prototipo tiene una sola plantilla: estación de montaña. No es aún el
+motor completo de documentales.
+
+- [Colab Blender](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v1/notebooks/render_blender.ipynb)
+- [Colab 2D legado](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v1/notebooks/render_v1.ipynb)
+
+Con Blender 4.3.2, Python, Pillow y FFmpeg instalados:
+
+    python blender_runner.py validate
+    python blender_runner.py stills --output renders
+    python blender_runner.py render --output renders
+    python blender_runner.py render --output renders --quality final --device GPU
+
+El último comando requiere una GPU compatible con Cycles. No se selecciona
+automáticamente. Ajusta las dimensiones y FPS en el manifiesto; la demo usa
+640×360, 12 FPS, 3 s para ahorrar tiempo. Los resultados están en
+renders/blender_demo/preview/ (o final/).
+
+## Motor ligero 2D en Google Colab
 
 1. Abre [Render V1 en Colab](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v1/notebooks/render_v1.ipynb).
 2. Revisa las celdas y ejecútalas en orden. Autoriza Drive desde tu propia cuenta.
@@ -25,8 +50,9 @@ GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
 No se necesitan APIs de pago. No se eluden cuotas de Colab; no hay garantía
 de sesiones persistentes, GPU disponible o render 4K sin interrupciones.
-El motor inicial usa CPU y Pillow (2D); Blender, audio, gráficos 3D y publicación
-no están implementados todavía.
+El backend principal Blender ya tiene una plantilla 3D inicial y una prueba local.
+El motor 2D de Pillow sigue intacto. Three.js queda externo, en taller-3d.
+Audio y publicación no están implementados todavía.
 
 ## Ejecución local (Python 3.10+, Git y FFmpeg con ffprobe)
 
@@ -60,7 +86,7 @@ en YouTube ni se contratan servicios de pago.
 ## Estado y próximos pasos
 
 - V1: render 2D, validación de manifiesto, reanudación y ensamble MP4.
-- V2: backend Blender, rigs, luces y cámaras; validación con un plano corto.
+- V2: prototipo Blender, luces, cámara y movimiento; pendiente biblioteca de rigs y prueba Colab.
 - V3: sincronización de audio y subtítulos; control de calidad audiovisual.
 - V4: proyecto largo por lotes con revisión y aprobación humana.
 

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "blender_demo",
+  "engine": "blender",
+  "title": "La estación de montaña",
+  "video": {"width": 640, "height": 360, "fps": 12},
+  "shots": [
+    {"id": "shot001", "duration": 3, "scene": "mountain_station", "camera": "dolly", "seed": 21}
+  ]
+}

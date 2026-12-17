@@ -10,3 +10,5 @@ __pycache__/
 renders/
 outputs/
 .ipynb_checkpoints/
+*.blend1
+*.blend2

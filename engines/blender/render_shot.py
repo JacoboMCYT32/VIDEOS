@@ -1,0 +1,62 @@
+"""Ejecutar en el Python incluido en Blender; no requiere add-ons ni assets externos."""
+import argparse
+import json
+import sys
+from pathlib import Path
+import bpy
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mountain_station import build
+
+p=argparse.ArgumentParser()
+p.add_argument("--project",required=True)
+p.add_argument("--shot",required=True)
+p.add_argument("--output",required=True)
+p.add_argument("--quality",choices=["preview","final"],default="preview")
+p.add_argument("--device",choices=["CPU","GPU"],default="CPU")
+p.add_argument("--frames",required=True,help="Lista de fotogramas que faltan")
+p.add_argument("--save-blend",action="store_true")
+args=p.parse_args(sys.argv[sys.argv.index("--")+1:])
+project=json.loads(Path(args.project).read_text())
+shot=next(s for s in project["shots"] if s["id"]==args.shot)
+v=project["video"]; count=round(shot["duration"]*v["fps"])
+scene=build(shot,count)
+scene.render.engine="CYCLES"
+scene.cycles.samples=16 if args.quality=="preview" else 64
+scene.cycles.use_denoising=True
+scene.cycles.device="CPU"
+if args.device=="GPU":
+    prefs=bpy.context.preferences.addons["cycles"].preferences
+    enabled=False
+    for backend in ("OPTIX","CUDA","HIP","ONEAPI","METAL"):
+        try:
+            prefs.compute_device_type=backend
+            prefs.get_devices()
+            if any(d.type==backend for d in prefs.devices):
+                for d in prefs.devices: d.use=(d.type==backend)
+                scene.cycles.device="GPU";enabled=True;break
+        except (TypeError,RuntimeError): pass
+    if not enabled: raise RuntimeError("GPU de Cycles no disponible; utiliza CPU explícitamente")
+scene.render.resolution_x=v["width"];scene.render.resolution_y=v["height"]
+scene.render.resolution_percentage=100;scene.render.fps=v["fps"]
+scene.render.image_settings.file_format="PNG";scene.render.image_settings.color_mode="RGB"
+scene.render.threads_mode="FIXED";scene.render.threads=4
+scene.frame_start=1;scene.frame_end=count
+output=Path(args.output).resolve();output.mkdir(parents=True,exist_ok=True)
+if args.save_blend and not (output/"shot.blend").exists():
+    scene.frame_set(1)
+    bpy.ops.wm.save_as_mainfile(filepath=str(output/"shot.blend"))
+if args.frames:
+    for f in map(int,args.frames.split(",")):
+        if not 1<=f<=count: raise ValueError("Fotograma fuera de rango")
+        scene.frame_set(f)
+        tmp=output/f".frame_{f:06d}.tmp.png"
+        scene.render.filepath=str(tmp)
+        try:
+            bpy.ops.render.render(write_still=True)
+        except RuntimeError as exc:
+            if not scene.cycles.use_denoising or "denoise" not in str(exc).lower(): raise
+            print("Denoiser no disponible: render sin reducción de ruido",flush=True)
+            scene.cycles.use_denoising=False
+            bpy.ops.render.render(write_still=True)
+        tmp.replace(output/f"frame_{f:06d}.png")

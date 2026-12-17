@@ -1,0 +1,49 @@
+{
+  "schema": 3,
+  "id": "v22_lighthouse",
+  "engine": "blender",
+  "title": "El faro: una luz, una dirección",
+  "video": {
+    "width": 360,
+    "height": 640,
+    "fps": 12
+  },
+  "shots": [
+    {
+      "id": "b001",
+      "duration": 1.0,
+      "scene": "lighthouse",
+      "camera": "sweep",
+      "action": "walk",
+      "seed": 81,
+      "caption": "En la costa, una luz guía"
+    },
+    {
+      "id": "b002",
+      "duration": 1.0,
+      "scene": "lantern_room",
+      "camera": "sweep",
+      "action": "explain",
+      "seed": 81,
+      "caption": "La lente concentra la luz"
+    },
+    {
+      "id": "b004",
+      "duration": 1.0,
+      "scene": "lantern_room",
+      "camera": "reaction",
+      "action": "explain",
+      "seed": 81,
+      "caption": "La guardiana explica su función"
+    },
+    {
+      "id": "b003",
+      "duration": 1.0,
+      "scene": "lantern_room",
+      "camera": "mechanism",
+      "action": "nod",
+      "seed": 81,
+      "caption": "Y el mecanismo gira"
+    }
+  ]
+}

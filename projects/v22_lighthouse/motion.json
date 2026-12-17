@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "id": "v22_lighthouse_motion",
+  "engine": "blender",
+  "title": "El faro: una luz, una dirección",
+  "video": {
+    "width": 320,
+    "height": 568,
+    "fps": 12
+  },
+  "shots": [
+    {
+      "id": "b001",
+      "duration": 0.75,
+      "scene": "lighthouse",
+      "camera": "sweep",
+      "action": "walk",
+      "seed": 81,
+      "caption": "En la costa, una luz guía"
+    },
+    {
+      "id": "b002",
+      "duration": 0.75,
+      "scene": "lantern_room",
+      "camera": "sweep",
+      "action": "explain",
+      "seed": 81,
+      "caption": "La lente concentra la luz"
+    }
+  ]
+}

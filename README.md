@@ -3,6 +3,14 @@
 Sistema de producción semiautomatizada de videos con ChatGPT, Antigravity,
 GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
+## V2.2 — Biblioteca cinematográfica (faro y óptica)
+- [Guía V2.2](docs/V22.md): dos personajes de 20 huesos, IK de manos y pies,
+  parpadeo, ciclo de marcha, gestos, costa y sala de linterna elaboradas.
+- [Colab V2.2](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v2.2/notebooks/render_v22.ipynb)
+- Prueba corta: `python blender_runner.py render --project projects/v22_lighthouse/project.json --captions`.
+- Primero renderiza una muestra individual de revisión y valida visualmente.
+  Los esquemas V1/V2 y el flujo de comunicación con Claude siguen disponibles.
+
 ## V2 — Motor 3D vertical avanzado (prototipo)
 - [Guía técnica V2](docs/V2.md): dos escenarios, personaje deformable con IK,
   tres cámaras, subtítulos y edición de .blend.

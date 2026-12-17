@@ -15,7 +15,7 @@
       "owner": "ChatGPT",
       "title": "Establecer Blender como motor principal y realizar prueba 3D",
       "status": "done",
-      "evidence": "Blender 4.3.2 generó hoja de 3 fotogramas; siete pruebas de Python aprobadas localmente.",
+      "evidence": "Blender 4.3.2 generó hoja de 3 fotogramas y MP4 de 3 s, 640x360, 12 fps, 36 imágenes, verificado con FFprobe; segundo render reutilizó todos los fotogramas. Siete pruebas Python aprobadas.",
       "limitation": "Denoising no disponible en el Blender local. Falta verificar rendimiento en Colab."
     },
     {

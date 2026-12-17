@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "project": "AI Film Studio",
+  "tasks": [
+    {
+      "id": "AFS-001",
+      "owner": "ChatGPT",
+      "title": "Motor minimo, demo y notebook",
+      "status": "done",
+      "evidence": "4 pruebas unitarias/integracion aprobadas localmente; demo 720p renderizada y reanudada.",
+      "limitation": "Ejecucion de Colab por confirmar."
+    },
+    {
+      "id": "AFS-002",
+      "owner": "Productor + Antigravity",
+      "title": "Validar notebook y persistencia de Drive",
+      "status": "ready",
+      "acceptance": ["Ejecutar todas las celdas", "Confirmar film.mp4 de 9 s, 720p, 24 fps", "Repetir render y obtener tres escenas cached", "Compartir status.json"]
+    },
+    {
+      "id": "AFS-003",
+      "owner": "Antigravity",
+      "title": "Prototipo de backend Blender 3D",
+      "status": "blocked",
+      "depends_on": ["AFS-002"],
+      "acceptance": ["Plano original de 3 s con rig, luz y camara animada", "Render de prueba verificable", "Documentar recursos y limitaciones"]
+    },
+    {
+      "id": "AFS-004",
+      "owner": "Antigravity",
+      "title": "Montaje con narracion, musica autorizada y subtitulos",
+      "status": "blocked",
+      "depends_on": ["AFS-003"]
+    }
+  ]
+}

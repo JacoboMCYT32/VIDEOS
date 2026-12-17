@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from studio import ID, atomic_json, valid_video
+from captioning import write_captions
 
 ROOT=Path(__file__).resolve().parent
 BLENDER_DIR=ROOT/"engines"/"blender"
@@ -15,7 +16,7 @@ BLENDER_DIR=ROOT/"engines"/"blender"
 
 def load(path):
     data=json.loads(Path(path).read_text())
-    if data.get("schema")!=1 or data.get("engine")!="blender" or not ID.fullmatch(data["id"]):
+    if data.get("schema") not in (1,2) or data.get("engine")!="blender" or not ID.fullmatch(data["id"]):
         raise ValueError("Manifiesto Blender inválido")
     v=data["video"]
     for k,low,high in (("width",320,3840),("height",180,2160),("fps",12,60)):
@@ -28,8 +29,17 @@ def load(path):
         seen.add(s["id"])
         if type(s["duration"]) not in (int,float) or not 0<s["duration"]<=120 or round(s["duration"]*v["fps"])<2:
             raise ValueError("Duración inválida")
-        if s["scene"]!="mountain_station" or s["camera"]!="dolly" or type(s["seed"]) is not int:
-            raise ValueError("Plantilla, cámara o semilla no admitida")
+        if type(s["seed"]) is not int: raise ValueError("Semilla inválida")
+        if data["schema"]==1:
+            if s["scene"]!="mountain_station" or s["camera"]!="dolly":
+                raise ValueError("Plantilla o cámara V1 no admitida")
+        else:
+            if s.get("scene") not in ("workshop","gallery") or s.get("camera") not in ("establish","macro","orbit"):
+                raise ValueError("Plantilla o cámara V2 no admitida")
+            if s.get("action") not in ("inspect","point","idle"):
+                raise ValueError("Acción V2 no admitida")
+            if "caption" in s and (not isinstance(s["caption"],str) or len(s["caption"])>120 or not s["caption"].strip() or any(c in s["caption"] for c in ("\n","\r","{","}","\\"))):
+                raise ValueError("Subtítulo V2 inválido")
     return data
 
 
@@ -46,7 +56,7 @@ def cmd(*args):
     subprocess.run([str(x) for x in args],check=True)
 
 
-def render(path,output,quality,device,blender,still_only=False):
+def render(path,output,quality,device,blender,still_only=False,burn_captions=False):
     data=load(path); v=data["video"]
     dest=Path(output).resolve()/data["id"]/quality
     dest.mkdir(parents=True,exist_ok=True)
@@ -83,7 +93,7 @@ def render(path,output,quality,device,blender,still_only=False):
                 for f in frames:
                     with Image.open(folder/f"frame_{f:06d}.png") as im:
                         thumb=im.convert("RGB")
-                        thumb.thumbnail((480,270))
+                        thumb.thumbnail((270,480) if v["height"]>v["width"] else (480,270))
                         thumbs.append((f,thumb))
                 tw,th=thumbs[0][1].size
                 sheet=Image.new("RGB",((tw+12)*len(thumbs)+12,th+48),(25,30,36))
@@ -114,7 +124,21 @@ def render(path,output,quality,device,blender,still_only=False):
         tmp=dest/"film.partial.mp4"
         cmd("ffmpeg","-v","error","-y","-f","concat","-safe","1","-i",listing,"-c","copy","-movflags","+faststart",tmp)
         if not valid_video(tmp,v,sum(x["total_frames"] for x in status["shots"])):raise RuntimeError("Montaje inválido")
-        tmp.replace(dest/"film.mp4");status.update(state="done",final=str(dest/"film.mp4"))
+        tmp.replace(dest/"film.mp4")
+        status["final"]=str(dest/"film.mp4")
+        captions=write_captions(data,dest) if data["schema"]==2 else None
+        if captions:
+            status["captions"]=str(captions[0])
+            if burn_captions:
+                cap_tmp=dest/"captioned.partial.mp4"
+                # Ruta relativa fija: evita escapar rutas arbitrarias en el filtro.
+                subprocess.run(["ffmpeg","-v","error","-y","-i","film.mp4","-vf","ass=captions.ass",
+                    "-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",cap_tmp.name],
+                    cwd=dest,check=True)
+                if not valid_video(cap_tmp,v,sum(x["total_frames"] for x in status["shots"])):
+                    raise RuntimeError("Montaje con subtítulos inválido")
+                cap_tmp.replace(dest/"captioned.mp4");status["captioned"]=str(dest/"captioned.mp4")
+        status["state"]="done"
     except Exception as exc:
         status.update(state="error",error=str(exc));raise
     finally:
@@ -129,9 +153,10 @@ def main():
     p.add_argument("--quality",choices=["preview","final"],default="preview")
     p.add_argument("--device",choices=["CPU","GPU"],default="CPU")
     p.add_argument("--blender",default=os.environ.get("BLENDER","blender"))
+    p.add_argument("--captions",action="store_true",help="Crear también una copia MP4 con texto incrustado (FFmpeg + libass)")
     a=p.parse_args()
     if a.command=="validate": print(f"{len(load(a.project)['shots'])} planos Blender válidos")
-    else: render(a.project,a.output,a.quality,a.device,a.blender,a.command=="stills")
+    else: render(a.project,a.output,a.quality,a.device,a.blender,a.command=="stills",a.captions)
 
 
 if __name__=="__main__": main()

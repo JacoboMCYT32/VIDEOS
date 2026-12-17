@@ -33,26 +33,42 @@
     },
     {
       "id": "AFS-003",
-      "owner": "Antigravity",
+      "owner": "ChatGPT",
       "title": "Ampliar backend Blender y biblioteca de assets",
-      "status": "blocked",
-      "depends_on": [
-        "AFS-002"
-      ],
+      "status": "done",
       "acceptance": [
         "Rig de deformacion e IK para personaje original",
         "Dos entornos y tres movimientos de camara, reutilizables",
         "Prueba con fotogramas y animatic",
         "Documentar calidad y tiempos"
-      ]
+      ],
+      "evidence": "12 pruebas unitarias, 3 pruebas smoke Blender rig/IK y cámara; dos entornos originales; animatic de 27 fotogramas, 320×568, 12 FPS, 2,25 s; repetición cached en los tres planos, FFprobe y revisión visual.",
+      "limitation": "Prueba local Blender 4.3.2; rig facial, acciones largas y acabado visual pendientes. Denoising local no disponible. Preset final y Colab no probados.",
+      "branch": "ai-film-studio-v2"
     },
     {
       "id": "AFS-004",
-      "owner": "Antigravity",
+      "owner": "ChatGPT",
       "title": "Montaje con narracion, musica autorizada y subtitulos",
-      "status": "blocked",
+      "status": "ready",
       "depends_on": [
         "AFS-003"
+      ],
+      "evidence": "V2 ya exporta subtítulos SRT/ASS y copia MP4 con texto incrustado; queda locución sincronizada, música autorizada y mezcla."
+    },
+    {
+      "id": "AFS-006",
+      "owner": "ChatGPT + Productor",
+      "title": "Ampliar biblioteca, continuidad y acabado visual",
+      "status": "ready",
+      "depends_on": [
+        "AFS-003"
+      ],
+      "acceptance": [
+        "Evaluar animatic V2 con el productor y las referencias.",
+        "Agregar planos, ambientes exteriores, objetos detallados, personajes y acciones reutilizables originales.",
+        "Renderizar una historia real y revisar continuidad, encuadre, iluminación y movimiento.",
+        "Medir calidad final y rendimiento de Colab."
       ]
     }
   ]

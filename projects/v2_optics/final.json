@@ -1,0 +1,40 @@
+{
+  "schema": 2,
+  "id": "v2_optics_final",
+  "engine": "blender",
+  "title": "El taller de la luz — prueba de dirección",
+  "video": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30
+  },
+  "shots": [
+    {
+      "id": "s001",
+      "duration": 2.5,
+      "scene": "workshop",
+      "camera": "establish",
+      "action": "inspect",
+      "seed": 31,
+      "caption": "La luz guarda colores"
+    },
+    {
+      "id": "s002",
+      "duration": 2.5,
+      "scene": "workshop",
+      "camera": "macro",
+      "action": "inspect",
+      "seed": 31,
+      "caption": "Un prisma los separa"
+    },
+    {
+      "id": "s003",
+      "duration": 2.5,
+      "scene": "gallery",
+      "camera": "orbit",
+      "action": "point",
+      "seed": 17,
+      "caption": "Así aparece el espectro"
+    }
+  ]
+}

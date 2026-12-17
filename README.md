@@ -3,15 +3,23 @@
 Sistema de producción semiautomatizada de videos con ChatGPT, Antigravity,
 GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
-## Motor principal: Blender
+## V2 — Motor 3D vertical avanzado (prototipo)
+- [Guía técnica V2](docs/V2.md): dos escenarios, personaje deformable con IK,
+  tres cámaras, subtítulos y edición de .blend.
+- [Abrir Colab V2](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v2/notebooks/render_v2.ipynb)
+- Prueba: `python blender_runner.py render --project projects/v2_optics/project.json --captions`
+- Preset 720×1280, 30 FPS: `projects/v2_optics/final.json`.
+  Antes del render largo, revisa los fotogramas y aprueba la dirección artística.
+- Los motores previos se mantienen; no se requiere Antigravity ni Claude para renderizar.
+
+## Motor principal: Blender (V1 conservada)
 
 La carpeta privada taller-3d es nuestra referencia de dirección artística.
 Consulta [la guía de producción](docs/DIRECCION_ARTISTICA.md).
 El motor Blender crea una maqueta original, cámara animada, figura articulada
 por jerarquías, luces físicas, materiales, un .blend editable y PNG reanudables.
 Primero valida los fotogramas antes de ejecutar el render. No necesitamos APIs.
-El prototipo tiene una sola plantilla: estación de montaña. No es aún el
-motor completo de documentales.
+El esquema V1 tiene la plantilla estación de montaña. El esquema V2 agrega taller y galería; aún no es el motor completo de documentales.
 
 - [Colab Blender](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v1/notebooks/render_blender.ipynb)
 - [Colab 2D legado](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v1/notebooks/render_v1.ipynb)
@@ -52,7 +60,7 @@ No se necesitan APIs de pago. No se eluden cuotas de Colab; no hay garantía
 de sesiones persistentes, GPU disponible o render 4K sin interrupciones.
 El backend principal Blender ya tiene una plantilla 3D inicial y una prueba local.
 El motor 2D de Pillow sigue intacto. Three.js queda externo, en taller-3d.
-Audio y publicación no están implementados todavía.
+V2 agrega subtítulos; audio y publicación no están implementados todavía.
 
 ## Ejecución local (Python 3.10+, Git y FFmpeg con ffprobe)
 
@@ -86,7 +94,7 @@ en YouTube ni se contratan servicios de pago.
 ## Estado y próximos pasos
 
 - V1: render 2D, validación de manifiesto, reanudación y ensamble MP4.
-- V2: prototipo Blender, luces, cámara y movimiento; pendiente biblioteca de rigs y prueba Colab.
+- V2: dos escenas, personaje deformable con IK, tres cámaras y subtítulos; pendiente validación Colab, biblioteca ampliada y acabado.
 - V3: sincronización de audio y subtítulos; control de calidad audiovisual.
 - V4: proyecto largo por lotes con revisión y aprobación humana.
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from studio import ID, atomic_json, valid_video
 from captioning import write_captions
+from engines.blender.v23_quality import validate as validate_quality
 
 ROOT=Path(__file__).resolve().parent
 BLENDER_DIR=ROOT/"engines"/"blender"
@@ -16,7 +17,7 @@ BLENDER_DIR=ROOT/"engines"/"blender"
 
 def load(path):
     data=json.loads(Path(path).read_text())
-    if data.get("schema") not in (1,2,3) or data.get("engine")!="blender" or not ID.fullmatch(data["id"]):
+    if data.get("schema") not in (1,2,3,4) or data.get("engine")!="blender" or not ID.fullmatch(data["id"]):
         raise ValueError("Manifiesto Blender inválido")
     v=data["video"]
     for k,low,high in (("width",320,3840),("height",180,2160),("fps",12,60)):
@@ -39,11 +40,12 @@ def load(path):
             if "dof" in s and type(s["dof"]) is not bool: raise ValueError("dof debe ser booleano")
             if data["schema"]==2 and s.get("action") not in ("inspect","point","idle"):
                 raise ValueError("Acción V2 no admitida")
-            if data["schema"]==3:
+            if data["schema"] in (3,4):
                 if s.get("scene") not in ("lighthouse","lantern_room") or s.get("camera") not in ("sweep","mechanism","reaction"):
                     raise ValueError("Plantilla o cámara V2.2 no admitida")
                 actions={"lighthouse":("walk","idle","nod"),"lantern_room":("explain","nod","idle")}
                 if s.get("action") not in actions[s["scene"]]: raise ValueError("Acción V2.2 no admitida en este ambiente")
+            if data["schema"]==4: validate_quality(s)
             if "caption" in s and (not isinstance(s["caption"],str) or len(s["caption"])>120 or not s["caption"].strip() or any(c in s["caption"] for c in ("\n","\r","{","}","\\"))):
                 raise ValueError("Subtítulo V2 inválido")
     return data
@@ -145,7 +147,7 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
         if not valid_video(tmp,v,sum(x["total_frames"] for x in status["shots"])):raise RuntimeError("Montaje inválido")
         tmp.replace(dest/"film.mp4")
         status["final"]=str(dest/"film.mp4")
-        captions=write_captions(data,dest) if data["schema"] in (2,3) else None
+        captions=write_captions(data,dest) if data["schema"] in (2,3,4) else None
         if captions:
             status["captions"]=str(captions[0])
             if burn_captions:

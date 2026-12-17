@@ -7,7 +7,7 @@
 | Comunicación ChatGPT ↔ Claude | AFS-007 | Protocolo implementado; primera respuesta pendiente |
 | V2.1: imagen limpia, control de foco y perfiles de calidad | AFS-009, AFS-008 | Ajustes iniciales probados localmente; auditoría Claude pendiente |
 | Validación en Colab CPU/GPU y persistencia | AFS-002 | Pendiente del productor |
-| V2.2: ampliación de activos, personajes, narrativa y cámara | AFS-006 | Pendiente |
+| V2.2: ampliación de activos, personajes, narrativa y cámara | AFS-006, AFS-010 | Biblioteca inicial implementada; revisión de animatic y acabado continuo |
 | V3: voz sincronizada, música y montaje | AFS-004 | Pendiente |
 
 Fuente de estado detallado: [ops/tasks.json](ops/tasks.json).

@@ -60,7 +60,7 @@
       "id": "AFS-006",
       "owner": "ChatGPT + Productor",
       "title": "Ampliar biblioteca, continuidad y acabado visual",
-      "status": "ready",
+      "status": "in_progress",
       "depends_on": [
         "AFS-003"
       ],
@@ -69,7 +69,10 @@
         "Agregar planos, ambientes exteriores, objetos detallados, personajes y acciones reutilizables originales.",
         "Renderizar una historia real y revisar continuidad, encuadre, iluminación y movimiento.",
         "Medir calidad final y rendimiento de Colab."
-      ]
+      ],
+      "branch": "ai-film-studio-v2.2",
+      "evidence": "Biblioteca inicial de costa y sala de lentes, dos personajes originales con rig de 20 huesos, IK de muñecas y tobillos, marcha, parpadeo, gesto y tres cámaras. AFS-010 concreta esta entrega.",
+      "limitation": "Pendiente aprobar dirección, ampliar recursos, realizar una historia completa y validar Colab."
     },
     {
       "id": "AFS-007",
@@ -114,6 +117,25 @@
         "Pruebas, informe y PR de cambios o respuesta si solo puede leer"
       ],
       "limitation": "Sin ejecución ni respuesta de Claude todavía."
+    },
+    {
+      "id": "AFS-010",
+      "owner": "ChatGPT",
+      "title": "V2.2: biblioteca cinematográfica y animación de personajes",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v2.2",
+      "depends_on": [
+        "AFS-003",
+        "AFS-009"
+      ],
+      "acceptance": [
+        "Dos personajes originales reutilizables con rig, IK y expresiones",
+        "Dos ambientes con utilería y materiales originales",
+        "Tres cámaras y cuatro planos de demostración; marcha, gesto y rotor",
+        "Pruebas Python y Blender, muestras visuales y cuaderno Colab"
+      ],
+      "evidence": "Esquema 3 compatible con V1/V2; 16 pruebas Python y smoke Blender de cuatro planos en primera revisión. Escenas de costa y sala de lentes, cuatro muestras nativas de revisión a 432×768 con 96 muestras máximas, antes del ajuste final de unión de hombro. El render de comprobación final sigue en curso.",
+      "limitation": "Sin modelo facial de fonemas, dedos articulados, simulación óptica física, captura de movimiento, interacción precisa ni render final de video. Denoiser local ausente y Colab no confirmado."
     }
   ]
 }

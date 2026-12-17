@@ -8,6 +8,7 @@ import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from mountain_station import build as build_v1
 from v2_scenes import build as build_v2
+from v22_scenes import build as build_v22
 
 p=argparse.ArgumentParser()
 p.add_argument("--project",required=True)
@@ -21,7 +22,7 @@ args=p.parse_args(sys.argv[sys.argv.index("--")+1:])
 project=json.loads(Path(args.project).read_text())
 shot=next(s for s in project["shots"] if s["id"]==args.shot)
 v=project["video"]; count=round(shot["duration"]*v["fps"])
-scene=(build_v2 if project["schema"]==2 else build_v1)(shot,count)
+scene=({1:build_v1,2:build_v2,3:build_v22}[project["schema"]])(shot,count)
 scene.render.engine="CYCLES"
 # Conserva el preset rápido; V2 dispone de perfiles de revisión y entrega.
 profiles={"preview":(16,.08),"review":(96,.025),"final":(128,.01)}
@@ -30,7 +31,7 @@ if project["schema"]==1 and args.quality=="final": samples=64
 scene.cycles.samples=samples
 scene.cycles.use_adaptive_sampling=True
 scene.cycles.adaptive_threshold=threshold
-if project["schema"]==2:
+if project["schema"] in (2,3):
     # Nitidez para explicación visual. El desenfoque es una decisión del plano.
     scene.camera.data.dof.use_dof=shot.get("dof",False)
     if scene.camera.data.dof.use_dof:

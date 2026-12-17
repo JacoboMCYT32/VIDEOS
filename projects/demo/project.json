@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "demo",
+  "title": "El explorador",
+  "video": {"width": 1280, "height": 720, "fps": 24},
+  "scenes": [
+    {"id": "s001", "duration": 3, "caption": "Un nuevo dia", "environment": "dawn", "action": "walk", "camera": "wide"},
+    {"id": "s002", "duration": 3, "caption": "El horizonte", "environment": "hills", "action": "look", "camera": "push"},
+    {"id": "s003", "duration": 3, "caption": "El viaje comienza", "environment": "dusk", "action": "walk", "camera": "track"}
+  ]
+}

@@ -11,7 +11,9 @@ def cues(data):
     fps=data["video"]["fps"];frame=0
     for shot in data["shots"]:
         end=frame+round(shot["duration"]*fps)
-        if shot.get("caption"):yield frame/fps,end/fps,shot["caption"]
+        if shot.get("caption"):
+            caption_end=frame+shot.get("caption_end_frame",end-frame) if data.get("schema")==4 else end
+            yield frame/fps,caption_end/fps,shot["caption"]
         frame=end
 
 def write_captions(data,destination):

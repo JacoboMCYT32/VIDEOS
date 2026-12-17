@@ -48,6 +48,8 @@ def load(path):
                 if s.get("action") not in (ACTIONS if data["schema"]==4 else actions[s["scene"]]): raise ValueError("Acción V2.2 no admitida en este ambiente")
             if data["schema"]==4:
                 validate_quality(s)
+                if "caption_end_frame" in s and (type(s["caption_end_frame"]) is not int or not 1<=s["caption_end_frame"]<=round(s["duration"]*v["fps"])):
+                    raise ValueError("caption_end_frame inválido")
                 if "voice_energy" in s:
                     e=s["voice_energy"]
                     if not isinstance(e,list) or len(e)!=round(s["duration"]*v["fps"]) or any(type(x) not in (float,int) or not 0<=x<=1 for x in e):
@@ -85,7 +87,7 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
         for s in data["shots"]:
             total=round(s["duration"]*v["fps"])
             # Los subtítulos se generan después del render; no alteran la escena 3D.
-            visual={k:value for k,value in s.items() if k!="caption"}
+            visual={k:value for k,value in s.items() if k not in ("caption","caption_end_frame")}
             sig=hashlib.sha256(json.dumps([data["schema"],visual,v,quality,device,version],sort_keys=True).encode()+src).hexdigest()
             folder=dest/s["id"]/sig[:16];folder.mkdir(parents=True,exist_ok=True)
             frames=[1,round((1+total)/2),total] if still_only else list(range(1,total+1))

@@ -76,7 +76,9 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
     try:
         for s in data["shots"]:
             total=round(s["duration"]*v["fps"])
-            sig=hashlib.sha256(json.dumps([s,v,quality,device,version],sort_keys=True).encode()+src).hexdigest()
+            # Los subtítulos se generan después del render; no alteran la escena 3D.
+            visual={k:value for k,value in s.items() if k!="caption"}
+            sig=hashlib.sha256(json.dumps([data["schema"],visual,v,quality,device,version],sort_keys=True).encode()+src).hexdigest()
             folder=dest/s["id"]/sig[:16];folder.mkdir(parents=True,exist_ok=True)
             frames=[1,round((1+total)/2),total] if still_only else list(range(1,total+1))
             frames=sorted(set(frames))

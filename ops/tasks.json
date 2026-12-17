@@ -79,8 +79,8 @@
       "owner": "ChatGPT",
       "title": "Protocolo asíncrono de comunicación con Claude",
       "status": "done",
-      "evidence": "CLAUDE.md, bandejas de entrada/salida, roadmap, guía de colaboración e issue #3; respuesta de Claude no recibida.",
-      "limitation": "El productor inicia Claude; permisos de escritura no comprobados. Sin API ni agente autónomo."
+      "evidence": "CLAUDE.md, bandejas de entrada/salida, roadmap, guía de colaboración e issue #3; respuesta de Claude recibida por ZIP y revisada por ChatGPT.",
+      "limitation": "El productor inicia Claude y transfiere sus entregas; Claude solo tenía lectura en esta sesión. Sin API ni agente autónomo."
     },
     {
       "id": "AFS-009",
@@ -97,26 +97,27 @@
         "Conservar V1 y validar pruebas"
       ],
       "evidence": "Blender 4.3.2 CPU: un fotograma nativo de 540×960, review 96 muestras máximas, DOF apagado y denoising no disponible; 42,39 s de render (sin montaje). Grano visiblemente menor frente al preview previo. 13 pruebas Python y 3 smoke rig/cámara, más render de 2 fotogramas y repetición cached con quality_warning y MP4 subtitulado.",
-      "limitation": "Solo un fotograma review; video review/final completos y GPU Colab aún no comprobados. El denoiser local no está soportado. Auditoría AFS-008 pendiente."
+      "limitation": "Solo un fotograma review; video review/final completos y GPU Colab aún no comprobados. El denoiser local no está soportado. Auditoría AFS-008 entregada; falta validación Colab."
     },
     {
       "id": "AFS-008",
       "owner": "Claude",
       "title": "Auditar nitidez, denoiser y rendimiento de V2.1",
-      "status": "ready",
+      "status": "review_ready",
       "depends_on": [
         "AFS-007",
         "AFS-009"
       ],
       "issue": "https://github.com/JacoboMCYT32/VIDEOS/issues/3",
-      "branch": "claude/afs-008-render-quality",
+      "branch": "review/afs-008-v22",
       "communication": "CHATGPT_TO_CLAUDE.md",
       "acceptance": [
         "Auditoría reproducible de Cycles, EEVEE opcional y Colab",
         "Comparación visual y rendimientos medidos si hay entorno",
         "Pruebas, informe y PR de cambios o respuesta si solo puede leer"
       ],
-      "limitation": "Sin ejecución ni respuesta de Claude todavía."
+      "limitation": "Claude midió CPU, Blender 4.0.2 apt sin OIDN; sin medición Colab/GPU/EEVEE Next. El cuaderno de benchmark está pendiente de ejecución por el productor. PR separado; sin fusionar. El cambio de código invalida una vez la caché previa.",
+      "evidence": "Informe y parche de Claude recibidos por ZIP (solo lectura). ChatGPT reprodujo el fallo de caché antes de corregirlo; 21 pruebas Python OK, incluidas 5 de caché y montaje V2.2 con FFmpeg. Cuaderno de benchmark de tres fotogramas en Colab."
     },
     {
       "id": "AFS-010",

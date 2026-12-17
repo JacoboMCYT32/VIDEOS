@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from studio import ID, atomic_json, valid_video
 from captioning import write_captions
 from engines.blender.v23_quality import validate as validate_quality
+from engines.blender.v24_motion import ACTIONS
 
 ROOT=Path(__file__).resolve().parent
 BLENDER_DIR=ROOT/"engines"/"blender"
@@ -44,8 +45,13 @@ def load(path):
                 if s.get("scene") not in ("lighthouse","lantern_room") or s.get("camera") not in ("sweep","mechanism","reaction"):
                     raise ValueError("Plantilla o cámara V2.2 no admitida")
                 actions={"lighthouse":("walk","idle","nod"),"lantern_room":("explain","nod","idle")}
-                if s.get("action") not in actions[s["scene"]]: raise ValueError("Acción V2.2 no admitida en este ambiente")
-            if data["schema"]==4: validate_quality(s)
+                if s.get("action") not in (ACTIONS if data["schema"]==4 else actions[s["scene"]]): raise ValueError("Acción V2.2 no admitida en este ambiente")
+            if data["schema"]==4:
+                validate_quality(s)
+                if "voice_energy" in s:
+                    e=s["voice_energy"]
+                    if not isinstance(e,list) or len(e)!=round(s["duration"]*v["fps"]) or any(type(x) not in (float,int) or not 0<=x<=1 for x in e):
+                        raise ValueError("voice_energy debe tener un valor 0–1 por fotograma")
             if "caption" in s and (not isinstance(s["caption"],str) or len(s["caption"])>120 or not s["caption"].strip() or any(c in s["caption"] for c in ("\n","\r","{","}","\\"))):
                 raise ValueError("Subtítulo V2 inválido")
     return data

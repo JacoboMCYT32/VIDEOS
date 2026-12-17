@@ -24,7 +24,7 @@ args=p.parse_args(sys.argv[sys.argv.index("--")+1:])
 project=json.loads(Path(args.project).read_text())
 shot=next(s for s in project["shots"] if s["id"]==args.shot)
 v=project["video"]; count=round(shot["duration"]*v["fps"])
-scene=({1:build_v1,2:build_v2,3:build_v22,4:build_v22}[project["schema"]])(shot,count)
+scene=build_v22(shot,count,advanced=True,fps=v["fps"]) if project["schema"]==4 else ({1:build_v1,2:build_v2,3:build_v22}[project["schema"]])(shot,count)
 scene.render.engine="CYCLES"
 # Conserva el preset rápido; V2 dispone de perfiles de revisión y entrega.
 profiles={"preview":(16,.08),"review":(96,.025),"final":(128,.01)}

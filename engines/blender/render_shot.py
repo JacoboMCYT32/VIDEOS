@@ -13,7 +13,7 @@ p=argparse.ArgumentParser()
 p.add_argument("--project",required=True)
 p.add_argument("--shot",required=True)
 p.add_argument("--output",required=True)
-p.add_argument("--quality",choices=["preview","final"],default="preview")
+p.add_argument("--quality",choices=["preview","review","final"],default="preview")
 p.add_argument("--device",choices=["CPU","GPU"],default="CPU")
 p.add_argument("--frames",required=True,help="Lista de fotogramas que faltan")
 p.add_argument("--save-blend",action="store_true")
@@ -23,7 +23,18 @@ shot=next(s for s in project["shots"] if s["id"]==args.shot)
 v=project["video"]; count=round(shot["duration"]*v["fps"])
 scene=(build_v2 if project["schema"]==2 else build_v1)(shot,count)
 scene.render.engine="CYCLES"
-scene.cycles.samples=16 if args.quality=="preview" else 64
+# Conserva el preset rápido; V2 dispone de perfiles de revisión y entrega.
+profiles={"preview":(16,.08),"review":(96,.025),"final":(128,.01)}
+samples,threshold=profiles[args.quality]
+if project["schema"]==1 and args.quality=="final": samples=64
+scene.cycles.samples=samples
+scene.cycles.use_adaptive_sampling=True
+scene.cycles.adaptive_threshold=threshold
+if project["schema"]==2:
+    # Nitidez para explicación visual. El desenfoque es una decisión del plano.
+    scene.camera.data.dof.use_dof=shot.get("dof",False)
+    if scene.camera.data.dof.use_dof:
+        scene.camera.data.dof.aperture_fstop=8.0
 scene.cycles.use_denoising=True
 scene.cycles.device="CPU"
 if args.device=="GPU":
@@ -47,6 +58,7 @@ output=Path(args.output).resolve();output.mkdir(parents=True,exist_ok=True)
 if args.save_blend and not (output/"shot.blend").exists():
     scene.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=str(output/"shot.blend"))
+# Registra si el denoiser realmente funcionó; el fallback no equivale a final aprobado.
 if args.frames:
     for f in map(int,args.frames.split(",")):
         if not 1<=f<=count: raise ValueError("Fotograma fuera de rango")
@@ -61,3 +73,9 @@ if args.frames:
             scene.cycles.use_denoising=False
             bpy.ops.render.render(write_still=True)
         tmp.replace(output/f"frame_{f:06d}.png")
+        info={"profile":args.quality,"samples_max":samples,"adaptive_threshold":threshold,
+              "denoising":bool(scene.cycles.use_denoising),"camera_dof":bool(scene.camera.data.dof.use_dof),
+              "device":args.device}
+        info_tmp=output/f".frame_{f:06d}.json.tmp"
+        info_tmp.write_text(json.dumps(info,indent=2)+"\n")
+        info_tmp.replace(output/f"frame_{f:06d}.json")

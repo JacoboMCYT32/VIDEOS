@@ -36,6 +36,7 @@ def load(path):
         else:
             if s.get("scene") not in ("workshop","gallery") or s.get("camera") not in ("establish","macro","orbit"):
                 raise ValueError("Plantilla o cámara V2 no admitida")
+            if "dof" in s and type(s["dof"]) is not bool: raise ValueError("dof debe ser booleano")
             if s.get("action") not in ("inspect","point","idle"):
                 raise ValueError("Acción V2 no admitida")
             if "caption" in s and (not isinstance(s["caption"],str) or len(s["caption"])>120 or not s["caption"].strip() or any(c in s["caption"] for c in ("\n","\r","{","}","\\"))):
@@ -62,7 +63,7 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
     dest.mkdir(parents=True,exist_ok=True)
     blender=shutil.which(blender) or blender
     version=subprocess.check_output([blender,"--version"],text=True).splitlines()[0]
-    src=b"".join(f.read_bytes() for f in sorted(BLENDER_DIR.glob("*.py")))
+    src=b"".join(f.read_bytes() for f in sorted(BLENDER_DIR.glob("*.py")))+Path(__file__).read_bytes()
     status={"project":data["id"],"engine":"blender","quality":quality,"blender":version,
             "state":"rendering","shots":[],"final":None}
     state=dest/"status.json";atomic_json(state,status)
@@ -88,6 +89,17 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
                 item["completed"]=sum(frame_valid(folder/f"frame_{f:06d}.png",v) for f in frames)
                 atomic_json(state,status)
             item["completed"]=len(frames)
+            # Estado real, incluso al retomar una caché parcial.
+            details=[]
+            for f in frames:
+                record=folder/f"frame_{f:06d}.json"
+                if record.exists():
+                    details.append(json.loads(record.read_text()))
+            if details:
+                item["render_settings"]=details[0]
+            item["denoising_all_frames"]=len(details)==len(frames) and all(d["denoising"] for d in details)
+            if not item["denoising_all_frames"]:
+                item["quality_warning"]="Denoising no confirmado en todos los fotogramas; revisar ruido antes de aprobar."
             if still_only:
                 thumbs=[]
                 for f in frames:
@@ -109,7 +121,7 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
             if not valid_video(target,v,total):
                 tmp=folder/"shot.partial.mp4"
                 cmd("ffmpeg","-v","error","-y","-framerate",v["fps"],"-start_number","1","-i",folder/"frame_%06d.png",
-                    "-frames:v",total,"-c:v","libx264","-pix_fmt","yuv420p","-crf",18,"-movflags","+faststart",tmp)
+                    "-frames:v",total,"-c:v","libx264","-pix_fmt","yuv420p","-crf",16 if quality in ("review","final") else 18,"-movflags","+faststart",tmp)
                 if not valid_video(tmp,v,total): raise RuntimeError("Clip inválido")
                 tmp.replace(target)
             item["state"]="done" if missing else "cached";item["clip"]=str(target);clips.append(target)
@@ -133,7 +145,7 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
                 cap_tmp=dest/"captioned.partial.mp4"
                 # Ruta relativa fija: evita escapar rutas arbitrarias en el filtro.
                 subprocess.run(["ffmpeg","-v","error","-y","-i","film.mp4","-vf","ass=captions.ass",
-                    "-c:v","libx264","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",cap_tmp.name],
+                    "-c:v","libx264","-crf","16" if quality in ("review","final") else "18","-pix_fmt","yuv420p","-movflags","+faststart",cap_tmp.name],
                     cwd=dest,check=True)
                 if not valid_video(cap_tmp,v,sum(x["total_frames"] for x in status["shots"])):
                     raise RuntimeError("Montaje con subtítulos inválido")
@@ -150,7 +162,7 @@ def main():
     p.add_argument("command",choices=["validate","stills","render"])
     p.add_argument("--project",default="projects/blender_demo/project.json")
     p.add_argument("--output",default="renders")
-    p.add_argument("--quality",choices=["preview","final"],default="preview")
+    p.add_argument("--quality",choices=["preview","review","final"],default="preview")
     p.add_argument("--device",choices=["CPU","GPU"],default="CPU")
     p.add_argument("--blender",default=os.environ.get("BLENDER","blender"))
     p.add_argument("--captions",action="store_true",help="Crear también una copia MP4 con texto incrustado (FFmpeg + libass)")

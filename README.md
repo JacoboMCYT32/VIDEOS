@@ -10,6 +10,9 @@ GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 - Prueba: `python blender_runner.py render --project projects/v2_optics/project.json --captions`
 - Preset 720×1280, 30 FPS: `projects/v2_optics/final.json`.
   Antes del render largo, revisa los fotogramas y aprueba la dirección artística.
+- Preset de revisión nítida: `projects/v2_optics/review.json` (540×960, 24 FPS);
+  usa `--quality review`. Revisa primero uno o varios fotogramas: la reducción
+  de ruido depende de Blender y del dispositivo; no se garantiza Colab GPU.
 - Los motores previos se mantienen; no se requiere Antigravity ni Claude para renderizar.
 
 ## Motor principal: Blender (V1 conservada)
@@ -47,12 +50,14 @@ renders/blender_demo/preview/ (o final/).
 
 ## Trabajo compartido
 
+[Hoja de ruta](ROADMAP.md) · [Tareas](ops/tasks.json) · [Informe de Claude](CLAUDE_TO_CHATGPT.md)
+
 - **ChatGPT**: define el brief, el manifiesto, los criterios de calidad y las tareas
   en GitHub; revisa avances cuando lo solicitas en el chat.
 - **Antigravity**: abre este repositorio, lee AGENTS.md y ops/tasks.json, implementa
   la tarea aprobada, ejecuta las pruebas y sube cambios a una rama/PR.
 - **Colab**: ejecuta el motor por escenas; Drive conserva los resultados.
-- **Claude gratuito**: revisión opcional de código o informes, con intercambio manual.
+- **Claude gratuito**: recibe encargos y deposita informes por el [protocolo GitHub](docs/COMUNICACION_IA.md). Lee [CLAUDE.md](CLAUDE.md) y la [bandeja de entrada](CHATGPT_TO_CLAUDE.md). Si su conexión solo permite lectura, entrega el informe en el chat.
 - **Productor**: autoriza conexiones, ejecuta el cuaderno, elige cambios y aprueba
   el montaje. El chat no controla Colab ni Antigravity de forma permanente.
 

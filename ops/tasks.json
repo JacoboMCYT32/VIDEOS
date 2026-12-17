@@ -70,6 +70,50 @@
         "Renderizar una historia real y revisar continuidad, encuadre, iluminación y movimiento.",
         "Medir calidad final y rendimiento de Colab."
       ]
+    },
+    {
+      "id": "AFS-007",
+      "owner": "ChatGPT",
+      "title": "Protocolo asíncrono de comunicación con Claude",
+      "status": "done",
+      "evidence": "CLAUDE.md, bandejas de entrada/salida, roadmap, guía de colaboración e issue #3; respuesta de Claude no recibida.",
+      "limitation": "El productor inicia Claude; permisos de escritura no comprobados. Sin API ni agente autónomo."
+    },
+    {
+      "id": "AFS-009",
+      "owner": "ChatGPT",
+      "title": "Perfiles iniciales de nitidez y reducción de ruido V2.1",
+      "status": "done",
+      "depends_on": [
+        "AFS-003"
+      ],
+      "acceptance": [
+        "Render nativo de prueba a 540×960, modo review",
+        "DOF desactivado por defecto en V2",
+        "Registrar denoising efectivo y advertir cuando falte",
+        "Conservar V1 y validar pruebas"
+      ],
+      "evidence": "Blender 4.3.2 CPU: un fotograma nativo de 540×960, review 96 muestras máximas, DOF apagado y denoising no disponible; 42,39 s de render (sin montaje). Grano visiblemente menor frente al preview previo. 13 pruebas Python y 3 smoke rig/cámara, más render de 2 fotogramas y repetición cached con quality_warning y MP4 subtitulado.",
+      "limitation": "Solo un fotograma review; video review/final completos y GPU Colab aún no comprobados. El denoiser local no está soportado. Auditoría AFS-008 pendiente."
+    },
+    {
+      "id": "AFS-008",
+      "owner": "Claude",
+      "title": "Auditar nitidez, denoiser y rendimiento de V2.1",
+      "status": "ready",
+      "depends_on": [
+        "AFS-007",
+        "AFS-009"
+      ],
+      "issue": "https://github.com/JacoboMCYT32/VIDEOS/issues/3",
+      "branch": "claude/afs-008-render-quality",
+      "communication": "CHATGPT_TO_CLAUDE.md",
+      "acceptance": [
+        "Auditoría reproducible de Cycles, EEVEE opcional y Colab",
+        "Comparación visual y rendimientos medidos si hay entorno",
+        "Pruebas, informe y PR de cambios o respuesta si solo puede leer"
+      ],
+      "limitation": "Sin ejecución ni respuesta de Claude todavía."
     }
   ]
 }

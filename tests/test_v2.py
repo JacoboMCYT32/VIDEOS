@@ -19,7 +19,7 @@ class V2Tests(unittest.TestCase):
         self.assertEqual(len({s["scene"] for s in self.data["shots"]}),2)
         self.assertEqual(len({s["camera"] for s in self.data["shots"]}),3)
     def test_invalid_fields(self):
-        for change in ({"scene":"unknown"},{"camera":"unknown"},{"action":"unknown"},{"seed":True},{"caption":"{\\pos(0,0)}"}):
+        for change in ({"scene":"unknown"},{"camera":"unknown"},{"action":"unknown"},{"seed":True},{"dof":"false"},{"caption":"{\\pos(0,0)}"}):
             with self.subTest(change=change):self.assert_invalid(change)
     def test_v1_still_supported(self):
         self.assertEqual(load("projects/blender_demo/project.json")["schema"],1)
@@ -34,3 +34,8 @@ class V2Tests(unittest.TestCase):
     def test_frame_accurate_timing(self):
         self.data["shots"][0]["duration"]=.79
         self.assertEqual(list(cues(self.data))[0][1],.75)
+
+    def test_review_manifest(self):
+        d=load("projects/v2_optics/review.json")
+        self.assertEqual(d["video"],{"width":540,"height":960,"fps":24})
+        self.assertEqual([s["id"] for s in d["shots"]],[s["id"] for s in self.data["shots"]])

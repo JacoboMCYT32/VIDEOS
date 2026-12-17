@@ -1,4 +1,4 @@
-# Protocolo para Antigravity y otros asistentes
+# Protocolo para ChatGPT, Claude, Antigravity y otros asistentes
 
 ## Objetivo
 Crear un sistema reutilizable de producción audiovisual, no un video aislado.
@@ -32,3 +32,9 @@ GitHub es la fuente compartida del plan y código. La ejecución real de
 Antigravity y Colab necesita que el productor inicie las sesiones. Colab
 guarda status.json en Drive; el productor puede compartirlo con ChatGPT para
 que este revise resultados. No hay un agente autónomo permanente en V1.
+
+## Canal con Claude (V2)
+Lee CLAUDE.md, CHATGPT_TO_CLAUDE.md y CLAUDE_TO_CHATGPT.md;
+consulta docs/COMUNICACION_IA.md y ops/tasks.json para estado, issue y flujo de revisión.
+Claude debe usar rama propia y PR hacia V2; un conector de solo lectura permite
+revisar y proponer un parche, pero no afirmar que se ha escrito en GitHub.

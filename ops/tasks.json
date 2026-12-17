@@ -134,7 +134,7 @@
         "Tres cámaras y cuatro planos de demostración; marcha, gesto y rotor",
         "Pruebas Python y Blender, muestras visuales y cuaderno Colab"
       ],
-      "evidence": "Esquema 3 compatible con V1/V2; 16 pruebas Python y smoke Blender de cuatro planos en primera revisión. Escenas de costa y sala de lentes, cuatro muestras nativas de revisión a 432×768 con 96 muestras máximas, antes del ajuste final de unión de hombro. El render de comprobación final sigue en curso.",
+      "evidence": "16 pruebas Python, 4 pruebas smoke V2.2 y 3 smoke V2 conservadas; cuatro fotogramas corregidos nativos 432×768, máximo 96 muestras, inspeccionados visualmente; prueba de movimiento con dos planos, 18 fotogramas, 320×568, 12 FPS, 1.5 s y subtítulos, FFprobe verificado. PR #4 abierto, sin fusionar.",
       "limitation": "Sin modelo facial de fonemas, dedos articulados, simulación óptica física, captura de movimiento, interacción precisa ni render final de video. Denoiser local ausente y Colab no confirmado."
     }
   ]

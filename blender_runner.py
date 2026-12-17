@@ -42,7 +42,7 @@ def load(path):
             if data["schema"]==2 and s.get("action") not in ("inspect","point","idle"):
                 raise ValueError("Acción V2 no admitida")
             if data["schema"] in (3,4):
-                if s.get("scene") not in ("lighthouse","lantern_room") or s.get("camera") not in ("sweep","mechanism","reaction"):
+                if s.get("scene") not in (("lighthouse","lantern_room","watermill","mill_room") if data["schema"]==4 else ("lighthouse","lantern_room")) or s.get("camera") not in (("sweep","mechanism","reaction","detail") if data["schema"]==4 and s.get("scene") in ("watermill","mill_room") else ("sweep","mechanism","reaction")):
                     raise ValueError("Plantilla o cámara V2.2 no admitida")
                 actions={"lighthouse":("walk","idle","nod"),"lantern_room":("explain","nod","idle")}
                 if s.get("action") not in (ACTIONS if data["schema"]==4 else actions[s["scene"]]): raise ValueError("Acción V2.2 no admitida en este ambiente")

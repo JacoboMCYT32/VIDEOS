@@ -1,0 +1,63 @@
+{
+  "schema": 4,
+  "engine": "blender",
+  "id": "v3_watermill",
+  "title": "El agua que pone un pueblo en marcha",
+  "video": {
+    "width": 540,
+    "height": 960,
+    "fps": 24
+  },
+  "shots": [
+    {
+      "id": "m001",
+      "duration": 1.5,
+      "scene": "watermill",
+      "camera": "sweep",
+      "action": "walk",
+      "seed": 85,
+      "caption": "Todo comienza con el río",
+      "look": "cinematic"
+    },
+    {
+      "id": "m002",
+      "duration": 1.5,
+      "scene": "watermill",
+      "camera": "mechanism",
+      "action": "idle",
+      "seed": 85,
+      "caption": "La corriente mueve las paletas",
+      "look": "cinematic"
+    },
+    {
+      "id": "m003",
+      "duration": 1.5,
+      "scene": "mill_room",
+      "camera": "sweep",
+      "action": "explain",
+      "seed": 85,
+      "caption": "El eje transmite el movimiento",
+      "look": "cinematic"
+    },
+    {
+      "id": "m004",
+      "duration": 1.5,
+      "scene": "mill_room",
+      "camera": "detail",
+      "action": "work",
+      "seed": 85,
+      "caption": "Los engranajes cambian la velocidad",
+      "look": "cinematic"
+    },
+    {
+      "id": "m005",
+      "duration": 1.5,
+      "scene": "mill_room",
+      "camera": "reaction",
+      "action": "react",
+      "seed": 85,
+      "caption": "Así el agua realiza trabajo",
+      "look": "cinematic"
+    }
+  ]
+}

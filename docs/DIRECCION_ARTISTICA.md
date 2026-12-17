@@ -73,3 +73,7 @@ en una cuenta Colab real. No prometer 4K ni duración de render sin medir.
 - Ampliar el manifiesto para cámaras por claves, múltiples acciones, reutilización
   de assets y formatos. Hacer medición de renders y control de movimiento.
 - Integrar narración, música, subtítulos y montaje final.
+
+## Extensión V2
+
+Consulta [V2](V2.md): dos escenarios originales, Atlas con rig deformable, IK de tobillos, tres cámaras y subtítulos. El contrato V1 anterior permanece como compatibilidad.

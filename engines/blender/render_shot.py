@@ -6,7 +6,8 @@ from pathlib import Path
 import bpy
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from mountain_station import build
+from mountain_station import build as build_v1
+from v2_scenes import build as build_v2
 
 p=argparse.ArgumentParser()
 p.add_argument("--project",required=True)
@@ -20,7 +21,7 @@ args=p.parse_args(sys.argv[sys.argv.index("--")+1:])
 project=json.loads(Path(args.project).read_text())
 shot=next(s for s in project["shots"] if s["id"]==args.shot)
 v=project["video"]; count=round(shot["duration"]*v["fps"])
-scene=build(shot,count)
+scene=(build_v2 if project["schema"]==2 else build_v1)(shot,count)
 scene.render.engine="CYCLES"
 scene.cycles.samples=16 if args.quality=="preview" else 64
 scene.cycles.use_denoising=True

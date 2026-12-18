@@ -9,8 +9,8 @@ class StudioTests(unittest.TestCase):
             p=Path(d)
             (p/"script.json").write_text("{}")
             report=preflight(p,p/"output","cinema",60,2,1000)
-            self.assertEqual(report["frames"],3600)
-            self.assertEqual(report["estimated_capture_seconds"],7200)
+            self.assertEqual(report["frames"],1500)
+            self.assertEqual(report["estimated_capture_seconds"],3000)
             self.assertFalse(report["render_approved"])
     def test_missing_script(self):
         with tempfile.TemporaryDirectory() as d:

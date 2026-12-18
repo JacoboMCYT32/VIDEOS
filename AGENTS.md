@@ -2,14 +2,14 @@
 
 ## Objetivo
 Crear un sistema reutilizable de producción audiovisual, no un video aislado.
-Blender es el motor principal. Three.js del taller privado sigue independiente;
+Three.js/WebGL del taller privado es la prioridad de V3.3 Realtime (experimental); Blender V3.2 queda como alternativa;
 Pillow queda como motor auxiliar. Antes de diseñar un plano lee docs/DIRECCION_ARTISTICA.md.
 Preservar compatibilidad con Colab gratuito y no usar APIs de pago.
 ChatGPT actúa como director; el productor decide cuándo ejecutar y aprobar.
 
 ## Ciclo de trabajo
 1. Lee README.md, ops/tasks.json y el manifiesto del proyecto.
-2. Identifica el motor apropiado; Blender es el predeterminado para cinematografía.
+2. Identifica el motor apropiado; WebGL es el predeterminado experimental en esta rama.
    Escoge solo la tarea que el productor/director haya aprobado.
 3. Trabaja en una rama de trabajo, nunca sobreescribas main ni fuerces pushes.
 4. Implementa cambios pequeños, reproducibles y con pruebas.

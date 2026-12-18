@@ -27,4 +27,7 @@ class AudioTests(unittest.TestCase):
             self.assertTrue(valid_video(out,data['video'],total))
             self.assertTrue(any(s['codec_type']=='audio' for s in media_info(out)['streams']))
             with self.assertRaises(ValueError):mux(root/'video.mp4',audio['track'],out,root/'voice.wav')
+            mixed=root/'music_delivery.mp4'
+            mux(root/'video.mp4',audio['track'],mixed,root/'voice.wav','Original synthetic test signal')
+            self.assertTrue(valid_video(mixed,data['video'],total))
     def test_silent_energy(self): self.assertEqual(frame_energy(array.array('h'),2,12),[0,0])

@@ -1,0 +1,67 @@
+{
+  "script_version": 1,
+  "id": "v3_watermill",
+  "title": "El agua que pone un pueblo en marcha",
+  "shots": [
+    {
+      "id": "m001",
+      "scene": "watermill",
+      "camera": "sweep",
+      "action": "walk",
+      "seed": 85,
+      "caption": "Todo comienza con el río",
+      "look": "cinematic",
+      "min_seconds": 1.5,
+      "narration": "Un pequeño río puede mover toda una máquina.",
+      "sfx": "water"
+    },
+    {
+      "id": "m002",
+      "scene": "watermill",
+      "camera": "mechanism",
+      "action": "idle",
+      "seed": 85,
+      "caption": "La corriente mueve las paletas",
+      "look": "cinematic",
+      "min_seconds": 1.5,
+      "narration": "El agua empuja las paletas de una rueda.",
+      "sfx": "water"
+    },
+    {
+      "id": "m003",
+      "scene": "mill_room",
+      "camera": "sweep",
+      "action": "explain",
+      "seed": 85,
+      "caption": "El eje transmite el movimiento",
+      "look": "cinematic",
+      "min_seconds": 1.5,
+      "narration": "Un eje lleva el giro hasta el interior del molino.",
+      "sfx": "mechanism"
+    },
+    {
+      "id": "m004",
+      "scene": "mill_room",
+      "camera": "detail",
+      "action": "work",
+      "seed": 85,
+      "caption": "Los engranajes cambian la velocidad",
+      "look": "cinematic",
+      "min_seconds": 1.5,
+      "narration": "Los engranajes transmiten el movimiento y cambian su velocidad.",
+      "sfx": "mechanism"
+    },
+    {
+      "id": "m005",
+      "scene": "mill_room",
+      "camera": "reaction",
+      "action": "react",
+      "seed": 85,
+      "caption": "Así el agua realiza trabajo",
+      "look": "cinematic",
+      "min_seconds": 1.5,
+      "narration": "Así aprovechamos la energía del agua para realizar trabajo.",
+      "sfx": "mechanism"
+    }
+  ]
+}

@@ -3,6 +3,14 @@
 Sistema de producción semiautomatizada de videos con ChatGPT, Antigravity,
 GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
+## V3.2 — render eficiente (rama separada)
+
+- [Cuaderno V3.2 en Colab](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v3.2/notebooks/render_v32.ipynb)
+- [Guía, mediciones y límites](docs/V32.md).
+- Un proceso por plano, caché compartida entre muestra y entrega, avance global
+  por fotograma y calibración opcional; perfiles visuales de Cycles intactos.
+- Primero sample y probe; render completo solo tras aprobación. Drive V32 separado de V31.
+
 ## V3.1 — revisión técnica de V3.0 (en rama separada)
 
 - [Guía de V3.0, flujo y límites](docs/V3.md)

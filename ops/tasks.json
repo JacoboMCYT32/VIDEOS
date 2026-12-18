@@ -256,15 +256,76 @@
     },
     {
       "id": "AFS-020",
-      "owner": "ChatGPT",
-      "title": "V3.4: animación y primer Short publicable",
+      "owner": "GitHub Copilot",
+      "title": "V3.4: personajes, movimiento y dirección",
       "status": "planned",
       "branch": null,
       "depends_on": [
         "AFS-019"
       ],
-      "evidence": "Pendiente. Validar guion, continuidad, voz, derechos, 1080×1920, calidad artística y QA; publicación manual del productor.",
-      "limitation": "No afirmar entrega publicable antes de evaluación humana."
+      "evidence": "Pendiente; consultar docs/PLAN_IA_V4.md",
+      "limitation": "No afirmar entrega publicable antes de evaluación humana.",
+      "acceptance": [
+        "Articulaciones, contacto de pies, mirada y poses",
+        "Revisión visual m001, m003, m004 y m005; comparar coste por cuadro"
+      ]
+    },
+    {
+      "id": "AFS-021",
+      "title": "V3.5: biblioteca y primer Short",
+      "owner": "GitHub Copilot",
+      "status": "planned",
+      "branch": null,
+      "depends_on": [
+        "AFS-020"
+      ],
+      "acceptance": [
+        "Catálogo con licencias y segundo entorno",
+        "Short original 30–60 s, QA y revisión humana"
+      ],
+      "evidence": "Pendiente; consultar docs/PLAN_IA_V4.md"
+    },
+    {
+      "id": "AFS-022",
+      "title": "V3.6: voz y posproducción",
+      "owner": "GitHub Copilot",
+      "status": "planned",
+      "branch": null,
+      "depends_on": [
+        "AFS-021"
+      ],
+      "acceptance": [
+        "Mezcla, subtítulos por frase, desfase máximo 0,12 s"
+      ],
+      "evidence": "Pendiente; consultar docs/PLAN_IA_V4.md"
+    },
+    {
+      "id": "AFS-023",
+      "title": "V3.7: continuidad y recuperación",
+      "owner": "GitHub Copilot",
+      "status": "planned",
+      "branch": null,
+      "depends_on": [
+        "AFS-022"
+      ],
+      "acceptance": [
+        "Diez planos, interrupción y recuperación de cuadro dañado"
+      ],
+      "evidence": "Pendiente; consultar docs/PLAN_IA_V4.md"
+    },
+    {
+      "id": "AFS-024",
+      "title": "V4.0: estudio integrado",
+      "owner": "GitHub Copilot",
+      "status": "planned",
+      "branch": null,
+      "depends_on": [
+        "AFS-023"
+      ],
+      "acceptance": [
+        "CLI y Colab, dos historias, exportación MP4/SRT/QA, aprobación humana"
+      ],
+      "evidence": "Pendiente; consultar docs/PLAN_IA_V4.md"
     }
   ]
 }

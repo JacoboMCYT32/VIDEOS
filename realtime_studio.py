@@ -72,6 +72,13 @@ def valid_image(path,width,height):
             return ImageStat.Stat(im.convert('L').resize((32,32))).stddev[0]>2
     except (OSError,ValueError):return False
 
+def frame_eta(shots):
+    remaining=sum(j['selected_frames']-j['completed'] for j in shots)
+    if not remaining:return 0.0
+    count=sum(j['rendered'] for j in shots)
+    seconds=sum(j.get('capture_seconds',0) for j in shots)
+    return round(seconds/count*remaining,1) if count and seconds>0 else None
+
 def browser_options(chromium):
     exe=chromium
     opts=dict(headless=True,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--force-device-scale-factor=1','--disable-background-timer-throttling'])
@@ -98,7 +105,7 @@ def run(work,archive,*,probe=None,shot_id=None,chromium=None,quality='final',app
         total=sum(j['selected_frames'] for j in status['shots']);done=sum(j['completed'] for j in status['shots'])
         fresh=sum(j['rendered'] for j in status['shots']);elapsed=time.monotonic()-started
         status['progress']={'completed':done,'total':total,'new_frames':fresh,'cached_frames':sum(j['cached'] for j in status['shots']),
-                            'elapsed_seconds':round(elapsed,2),'eta_seconds':round(elapsed/fresh*(total-done),1) if fresh else None}
+                            'elapsed_seconds':round(elapsed,2),'eta_seconds':frame_eta(status['shots'])}
         atomic_json(status_file,status)
         print(f'AFS_WEBGL {done}/{total} | {elapsed:.1f}s | ETA: {status["progress"]["eta_seconds"]}',flush=True)
     try:
@@ -144,6 +151,7 @@ def run(work,archive,*,probe=None,shot_id=None,chromium=None,quality='final',app
                                 if not valid_image(tmp,w,h):tmp.unlink(missing_ok=True);raise RuntimeError('Captura inválida o vacía')
                                 if errors:raise RuntimeError('Error de navegador: '+errors[0])
                                 tmp.replace(target);item['completed']+=1;item['rendered']+=1
+                                item['capture_seconds']=time.monotonic()-capture_started
                                 report()
                             item['capture_seconds']=round(time.monotonic()-capture_started,3)
                             item['seconds_per_new_frame']=round(item['capture_seconds']/item['rendered'],3)
@@ -153,7 +161,14 @@ def run(work,archive,*,probe=None,shot_id=None,chromium=None,quality='final',app
         for _,_,_,item,directory in jobs:
             if item['state']=='pending':item['state']='cached'
             meta=directory/'renderer.json'
-            if meta.is_file():item.update(json.loads(meta.read_text()))
+            if meta.is_file():
+                try:
+                    metadata=json.loads(meta.read_text())
+                    if not isinstance(metadata,dict):raise ValueError('Metadatos inválidos')
+                    for field in ('renderer','engine_quality'):
+                        if field in metadata:item[field]=metadata[field]
+                except (OSError,ValueError):
+                    item['metadata_warning']='renderer.json ilegible; imágenes verificadas conservadas'
         if probe:
             status['state']='probe_ready';report();return status
         status['state']='assembling';report()

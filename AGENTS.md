@@ -38,3 +38,7 @@ Lee CLAUDE.md, CHATGPT_TO_CLAUDE.md y CLAUDE_TO_CHATGPT.md;
 consulta docs/COMUNICACION_IA.md y ops/tasks.json para estado, issue y flujo de revisión.
 Claude debe comprobar el SHA base del encargo activo y, cuando se autorice escritura, usar rama propia y PR hacia la base indicada. Un conector de solo lectura permite
 revisar y proponer un parche, pero no afirmar que se ha escrito en GitHub.
+
+## Desarrollo hasta V4.0
+
+Lee [el encargo compartido](docs/PLAN_IA_V4.md) y consulta ops/tasks.json. Prioridad inicial AFS-019, validar WebGL con evidencia de Colab. Continúa con AFS-020 a AFS-024 según dependencias. Registra el relevo en el PR.

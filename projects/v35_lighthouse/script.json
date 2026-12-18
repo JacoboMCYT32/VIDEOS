@@ -1,0 +1,67 @@
+{
+  "script_version": 1,
+  "id": "v35_lighthouse",
+  "title": "La luz que guía a los navegantes",
+  "shots": [
+    {
+      "id": "l001",
+      "scene": "lighthouse_coast",
+      "camera": "sweep",
+      "action": "walk",
+      "seed": 42,
+      "caption": "Cuando cae la noche, una costa rocosa puede convertirse en un peligro para quienes navegan cerca de ella.",
+      "look": "cinematic",
+      "min_seconds": 6,
+      "narration": "Cuando cae la noche, una costa rocosa puede convertirse en un peligro para quienes navegan cerca de ella.",
+      "sfx": "none"
+    },
+    {
+      "id": "l002",
+      "scene": "lighthouse_coast",
+      "camera": "detail",
+      "action": "explain",
+      "seed": 42,
+      "caption": "Por eso los faros se construyen en lugares elevados, donde su luz puede distinguirse desde una gran distancia.",
+      "look": "cinematic",
+      "min_seconds": 6,
+      "narration": "Por eso los faros se construyen en lugares elevados, donde su luz puede distinguirse desde una gran distancia.",
+      "sfx": "none"
+    },
+    {
+      "id": "l003",
+      "scene": "lighthouse_coast",
+      "camera": "mechanism",
+      "action": "work",
+      "seed": 42,
+      "caption": "La linterna gira y produce una señal luminosa que ayuda a reconocer la posición de la costa.",
+      "look": "cinematic",
+      "min_seconds": 6,
+      "narration": "La linterna gira y produce una señal luminosa que ayuda a reconocer la posición de la costa.",
+      "sfx": "none"
+    },
+    {
+      "id": "l004",
+      "scene": "lighthouse_coast",
+      "camera": "reaction",
+      "action": "react",
+      "seed": 42,
+      "caption": "Cada señal permite orientar la navegación y recordar que hay obstáculos que conviene evitar.",
+      "look": "cinematic",
+      "min_seconds": 6,
+      "narration": "Cada señal permite orientar la navegación y recordar que hay obstáculos que conviene evitar.",
+      "sfx": "none"
+    },
+    {
+      "id": "l005",
+      "scene": "lighthouse_coast",
+      "camera": "sweep",
+      "action": "idle",
+      "seed": 42,
+      "caption": "Así, una torre aparentemente sencilla se convierte en una referencia para regresar a puerto con seguridad.",
+      "look": "cinematic",
+      "min_seconds": 6,
+      "narration": "Así, una torre aparentemente sencilla se convierte en una referencia para regresar a puerto con seguridad.",
+      "sfx": "none"
+    }
+  ]
+}

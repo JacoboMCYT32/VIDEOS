@@ -4,6 +4,7 @@ import bpy
 from mathutils import Vector
 from mountain_station import box, sphere, rod, material, empty
 from v2_character import rigid, limb
+import v24_motion as motion
 
 CAST={
  "mara":{"skin":(.56,.31,.16),"jacket":(.065,.29,.29),"pants":(.075,.15,.19),"hair":(.052,.022,.012),"accent":(.76,.39,.10),"hair_style":"bun"},
@@ -16,7 +17,7 @@ def smoothstep(x):
 def gesture(t):
     return smoothstep(t/.24)*(1-smoothstep((t-.72)/.28))
 
-def actor(name, location, count, action, facing=0, scale=1):
+def actor(name, location, count, action, facing=0, scale=1, advanced=False, fps=24, voice_energy=None):
     palette=CAST[name];label=name.capitalize()
     skin=material(label+' | piel',palette["skin"],.58)
     jacket=material(label+' | gabardina',palette["jacket"],.59)
@@ -48,6 +49,15 @@ def actor(name, location, count, action, facing=0, scale=1):
         bone('clavicle.'+side,clav,sh,'chest')
         bone('upper.'+side,sh,el,'clavicle.'+side);bone('forearm.'+side,el,wr,'upper.'+side)
         bone('hand.'+side,wr,(wr[0],wr[1]-.01,wr[2]-.12),'forearm.'+side)
+        if advanced:
+            for j in range(5):
+                x=wr[0]+(j-1.5)*.018 if j<4 else wr[0]-sgn*.044
+                y=wr[1]-.005 if j<4 else wr[1]-.024
+                z=wr[2]-.087 if j<4 else wr[2]-.047
+                length=.055-abs(j-1.5)*.004 if j<4 else .044
+                key=f'finger{j}.'+side
+                bone(key,(x,y,z),(x,y,z-length*.52),'hand.'+side)
+                bone(key+'.tip',(x,y,z-length*.52),(x,y,z-length),key)
         bone('thigh.'+side,hip,knee,'pelvis');bone('shin.'+side,knee,ankle,'thigh.'+side)
         bone('foot.'+side,ankle,(ankle[0],-.17,.09),'shin.'+side)
         limbs[side]=(hip,knee,ankle,sh,el,wr)
@@ -105,10 +115,17 @@ def actor(name, location, count, action, facing=0, scale=1):
         part(sphere('Hombrera '+side,sh,(.103,.093,.103),jacket),'upper.'+side)
         part(sphere('Poignet '+side,wr,(.060,.056,.053),accent),'forearm.'+side)
         part(sphere('Paume '+side,(wr[0],wr[1],wr[2]-.060),(.049,.034,.062),skin),'hand.'+side)
-        for j in range(4):
-            x=wr[0]+(j-1.5)*.018
-            part(sphere('Doigt '+side+str(j),(x,wr[1]-.005,wr[2]-.112),(.013,.018,.038-abs(j-1.5)*.004),skin),'hand.'+side)
-        part(sphere('Pouce '+side,(wr[0]-s*.044,wr[1]-.025,wr[2]-.052),(.019,.022,.035),skin),'hand.'+side)
+        if advanced:
+            for j in range(5):
+                key=f'finger{j}.'+side
+                for k in (key,key+'.tip'):
+                    b=rig.data.bones[k];a=Vector(b.head_local);end=Vector(b.tail_local)
+                    part(sphere('Articulation '+k,(a+end)/2,(.012,.015,(end-a).length*.65),skin),k)
+        else:
+            for j in range(4):
+                x=wr[0]+(j-1.5)*.018
+                part(sphere('Doigt '+side+str(j),(x,wr[1]-.005,wr[2]-.112),(.013,.018,.038-abs(j-1.5)*.004),skin),'hand.'+side)
+            part(sphere('Pouce '+side,(wr[0]-s*.044,wr[1]-.025,wr[2]-.052),(.019,.022,.035),skin),'hand.'+side)
         # Cibles IK pour pieds/bras. Pieds joints aux chevilles, semelles plates.
         target=empty(label+'_FOOT_'+side,ankle,rig);feet[side]=target
         ik=rig.pose.bones['shin.'+side].constraints.new('IK');ik.target=target;ik.chain_count=2;ik.use_stretch=False
@@ -126,20 +143,42 @@ def actor(name, location, count, action, facing=0, scale=1):
     origin=Vector(location)
     for frame in range(1,count+1):
         t=(frame-1)/max(1,count-1);g=gesture(t);phase=math.tau*t
-        rig.location=origin + Vector((math.sin(facing)*.65*t,-math.cos(facing)*.65*t,0)) if action=='walk' else origin
+        seconds=(frame-1)/fps;duration=max(1/fps,(count-1)/fps)
+        if advanced:
+            g=motion.envelope(seconds,duration);phase=math.tau*seconds
+        walk_seconds=min(seconds,2*motion.PERIOD)
+        travel=motion.WALK_SPEED*walk_seconds*scale if advanced else .65*t
+        rig.location=origin + Vector((math.sin(facing)*travel,-math.cos(facing)*travel,0)) if action=='walk' else origin
         rig.keyframe_insert('location',frame=frame)
         pelvis=rig.pose.bones['pelvis'];pelvis.location=(0,.022*(1-math.cos(2*phase))/2 if action=='walk' else .012*math.sin(phase),0);pelvis.keyframe_insert('location',frame=frame)
         chest=rig.pose.bones['chest'];chest.rotation_euler=(.04*math.sin(phase),.035*math.sin(phase),-.14*g if action=='explain' else .04*math.sin(phase));chest.keyframe_insert('rotation_euler',frame=frame)
         head=rig.pose.bones['head'];head.rotation_euler=(.16*g if action in ('nod','explain') else .06*math.sin(phase),0,-.16*g if action=='explain' else .06*math.sin(phase));head.keyframe_insert('rotation_euler',frame=frame)
         # Parpadeo breve con cierre y apertura, independientemente de la pose.
-        blink=1-.93*max(0,1-abs(t-.54)/.07)
+        blink=motion.blink_at(seconds,0 if name=='mara' else .43) if advanced else 1-.93*max(0,1-abs(t-.54)/.07)
         for ob,z in eyes:ob.scale.z=z*blink;ob.keyframe_insert('scale',frame=frame)
         for ob,z in brows:ob.location.z=z+.024*g if action in ('explain','nod') else z;ob.keyframe_insert('location',frame=frame)
         mouth.scale.z=.013*(1+1.65*g*(.6+.4*math.sin(phase*3))) if action=='explain' else .013
+        if advanced:
+            openness=voice_energy[frame-1] if voice_energy is not None and frame<=len(voice_energy) else (g*(.5+.4*math.sin(phase*3)) if action=='explain' else 0)
+            mouth.scale.z=.012+.022*openness
+            mouth.scale.x=.050-.012*openness
+            head.rotation_euler.x+=.12*g if action in ('inspect','work') else -.10*g if action=='react' else 0
+            head.rotation_euler.z+=.16*g if action=='listen' else 0
+            head.keyframe_insert('rotation_euler',frame=frame)
         mouth.keyframe_insert('scale',frame=frame)
         for side,s in (('L',-1),('R',1)):
             hip,knee,ankle,sh,el,wr=limbs[side]
-            if action=='walk':
+            if advanced:
+                y,z=motion.step(walk_seconds,side) if action=='walk' else (0,0)
+                feet[side].location=(ankle[0],y,ankle[2]+z)
+                wrists[side].location=motion.wrist('idle' if action=='walk' and seconds>=2*motion.PERIOD else action,side,wr,seconds,duration)
+                for j in range(5):
+                    key=f'finger{j}.'+side
+                    curl=.18+.75*g if action in ('work','inspect') else .17+.13*math.sin(phase+j*.35)
+                    for k,weight in ((key,1),(key+'.tip',.75)):
+                        finger=rig.pose.bones[k];finger.rotation_euler.x=curl*weight
+                        finger.keyframe_insert('rotation_euler',frame=frame)
+            elif action=='walk':
                 u=(t+(0 if side=='L' else .5))%1
                 if u<.60:y=-.20+.4*u/.60;z=0
                 else:y=.20-.4*(u-.60)/.40;z=.13*math.sin(math.pi*(u-.60)/.40)
@@ -152,4 +191,4 @@ def actor(name, location, count, action, facing=0, scale=1):
                 wrists[side].location=Vector(wr).lerp(Vector((s*.31,-.12,1.05)),g*.4)
             feet[side].keyframe_insert('location',frame=frame)
             wrists[side].keyframe_insert('location',frame=frame)
-    rig['asset_id']=name+'_v22';rig['animation']=action;return rig
+    rig['asset_id']=name+('_v24' if advanced else '_v22');rig['animation']=action;return rig

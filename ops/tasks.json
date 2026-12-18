@@ -50,11 +50,13 @@
       "id": "AFS-004",
       "owner": "ChatGPT",
       "title": "Montaje con narracion, musica autorizada y subtitulos",
-      "status": "ready",
+      "status": "review_ready",
       "depends_on": [
         "AFS-003"
       ],
-      "evidence": "V2 ya exporta subtítulos SRT/ASS y copia MP4 con texto incrustado; queda locución sincronizada, música autorizada y mezcla."
+      "evidence": "Montaje con audio externo por plano, eSpeak opcional, efectos sintéticos/externos, música autorizada, subtítulos sincronizados al plano. Pruebas FFmpeg con señal de referencia, entrega real de 1 s con efectos y subtítulos.",
+      "branch": "ai-film-studio-v3",
+      "limitation": "eSpeak no instalado localmente: voz sintética real no ejecutada aquí. Sin alineación por fonemas/palabras. Validar Colab y voz del productor."
     },
     {
       "id": "AFS-006",
@@ -71,7 +73,7 @@
         "Medir calidad final y rendimiento de Colab."
       ],
       "branch": "ai-film-studio-v2.2",
-      "evidence": "Biblioteca inicial de costa y sala de lentes, dos personajes originales con rig de 20 huesos, IK de muñecas y tobillos, marcha, parpadeo, gesto y tres cámaras. AFS-010 concreta esta entrega.",
+      "evidence": "V2.2 + V2.4/V2.5: actores de 40 huesos, acciones por segundos, molino exterior/interior y mecanismos. Muestras inspeccionadas y cinco smoke tests V3. Pendiente calidad narrativa final.",
       "limitation": "Pendiente aprobar dirección, ampliar recursos, realizar una historia completa y validar Colab."
     },
     {
@@ -137,6 +139,83 @@
       ],
       "evidence": "16 pruebas Python, 4 pruebas smoke V2.2 y 3 smoke V2 conservadas; cuatro fotogramas corregidos nativos 432×768, máximo 96 muestras, inspeccionados visualmente; prueba de movimiento con dos planos, 18 fotogramas, 320×568, 12 FPS, 1.5 s y subtítulos, FFprobe verificado. PR #4 abierto, sin fusionar.",
       "limitation": "Sin modelo facial de fonemas, dedos articulados, simulación óptica física, captura de movimiento, interacción precisa ni render final de video. Denoiser local ausente y Colab no confirmado."
+    },
+    {
+      "owner": "ChatGPT",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3",
+      "id": "AFS-011",
+      "title": "V2.3: controles de calidad cinematográfica",
+      "commit": "a5c1e5de91b113686e0ae8160793d7ad341855d5",
+      "depends_on": [
+        "AFS-008",
+        "AFS-010"
+      ],
+      "evidence": "Esquema 4 y perfiles Cycles/AgX; muestra nativa de 540×960 hasta 96 muestras, óptica y metadatos por fotograma.",
+      "limitation": "Denoising local no disponible. No se certifica nitidez final ni GPU."
+    },
+    {
+      "owner": "ChatGPT",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3",
+      "id": "AFS-012",
+      "title": "V2.4: actuación y personajes articulados",
+      "commit": "e457a37840cada9c02b2d57943db861d42de825a",
+      "depends_on": [
+        "AFS-011"
+      ],
+      "evidence": "40 huesos y cuatro IK por actor, dedos, marcha por segundos con apoyo compensado, ocho acciones y amplitud de voz. Pruebas matemáticas y smoke V3.",
+      "limitation": "Estilizado; manos/rostro y contacto con objetos requieren revisión. No hay fonemas ni captura de movimiento."
+    },
+    {
+      "owner": "ChatGPT",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3",
+      "id": "AFS-013",
+      "title": "V2.5: molino y biblioteca de activos",
+      "commit": "57d9742c9d8f1a50402f14490aa2d774ed60437a",
+      "depends_on": [
+        "AFS-012"
+      ],
+      "evidence": "Dos nuevos ambientes; rueda, engranajes, caja, árboles, vigas, pasarela y cuatro cámaras; cinco smoke V3, 609 objetos exterior y 344 interior. Dos fotogramas review revisados.",
+      "limitation": "Representación ilustrativa, no simulación hídrica ni ingeniería. Aún biblioteca pequeña."
+    },
+    {
+      "owner": "ChatGPT",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3",
+      "id": "AFS-014",
+      "title": "V2.6: audio, sincronización y entrega",
+      "commit": "9de5ba4ba9628c17b1e99b000a06a552a1651105",
+      "depends_on": [
+        "AFS-013"
+      ],
+      "evidence": "Preparación por plano, PCM 48 kHz, ajuste a fotogramas, SRT/ASS, efectos y mezcla AAC validada, música con autorización explícita.",
+      "limitation": "Voz eSpeak no ejecutada localmente, música/voz de productor aún no probadas; señal sintética usada para las pruebas."
+    },
+    {
+      "owner": "ChatGPT",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3",
+      "id": "AFS-015",
+      "title": "V3.0: producción desde un guion estructurado",
+      "depends_on": [
+        "AFS-014"
+      ],
+      "evidence": "29 pruebas Python, 5 smoke Blender V3 y 4 de regresión V2.2. Producción real de 12 imágenes, dos planos, 1 s, 360×640 12 FPS, efectos y subtítulos; QA de cinco criterios superada. Notebook y guía V3.",
+      "limitation": "Prueba mínima, no video largo ni final 1080×1920. Colab no ejecutado, denoising local no confirmado. Guion debe elegir biblioteca; no genera geometría nueva arbitraria."
+    },
+    {
+      "owner": "Claude",
+      "status": "ready",
+      "branch": "ai-film-studio-v3",
+      "id": "AFS-016",
+      "title": "Revisión breve de Claude (cuota limitada)",
+      "depends_on": [
+        "AFS-015"
+      ],
+      "evidence": "Mensaje breve en CHATGPT_TO_CLAUDE.md; máximo tres hallazgos de alta prioridad, no render ni instalación.",
+      "limitation": "Pendiente de que el productor inicie Claude; no se necesita API ni escritura."
     }
   ]
 }

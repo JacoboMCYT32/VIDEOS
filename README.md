@@ -3,6 +3,19 @@
 Sistema de producción semiautomatizada de videos con ChatGPT, Antigravity,
 GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
+## V3.0 — producción desde un guion editable
+
+- [Guía de V3.0, flujo y límites](docs/V3.md)
+- [Abrir cuaderno de Colab](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v3/notebooks/render_v3.ipynb)
+- `python filmstudio.py plan --script projects/v3_watermill/script.json`
+- `python filmstudio.py prepare --script projects/v3_watermill/script.json --work work_v3 --tts espeak`
+- `python filmstudio.py sample --work work_v3 --shot m001`
+- Tras aprobar, `python filmstudio.py render --work work_v3 --approve`.
+
+V2.3 a V3.0: óptica y color, personajes con 40 huesos, ambientes de molino,
+mecanismos, preparación de voz/efectos, mezcla y QA. Usar primero preview.
+No hace falta Claude de pago. Se conserva la compatibilidad anterior.
+
 ## V2.2 — Biblioteca cinematográfica (faro y óptica)
 - [Guía V2.2](docs/V22.md): dos personajes de 20 huesos, IK de manos y pies,
   parpadeo, ciclo de marcha, gestos, costa y sala de linterna elaboradas.
@@ -73,7 +86,7 @@ No se necesitan APIs de pago. No se eluden cuotas de Colab; no hay garantía
 de sesiones persistentes, GPU disponible o render 4K sin interrupciones.
 El backend principal Blender ya tiene una plantilla 3D inicial y una prueba local.
 El motor 2D de Pillow sigue intacto. Three.js queda externo, en taller-3d.
-V2 agrega subtítulos; audio y publicación no están implementados todavía.
+V2 agrega subtítulos; V2.6/V3 integra audio opcional. No hay publicación automática.
 
 ## Ejecución local (Python 3.10+, Git y FFmpeg con ffprobe)
 
@@ -107,8 +120,8 @@ en YouTube ni se contratan servicios de pago.
 ## Estado y próximos pasos
 
 - V1: render 2D, validación de manifiesto, reanudación y ensamble MP4.
-- V2: dos escenas, personaje deformable con IK, tres cámaras y subtítulos; pendiente validación Colab, biblioteca ampliada y acabado.
-- V3: sincronización de audio y subtítulos; control de calidad audiovisual.
+- V2: escenas y personajes ampliados, cámara, calidad y montaje de sonido; pendiente validación Colab y acabado.
+- V3: guion estructurado, preparación de voz/efectos, muestras, montaje audiovisual y QA técnica; pendiente aprobación visual.
 - V4: proyecto largo por lotes con revisión y aprobación humana.
 
 Consulta `ops/tasks.json` para la siguiente tarea y `AGENTS.md` para las reglas.

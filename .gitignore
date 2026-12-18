@@ -12,3 +12,7 @@ outputs/
 .ipynb_checkpoints/
 *.blend1
 *.blend2
+
+work_v3/
+*.aac
+*.flac

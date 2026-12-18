@@ -99,6 +99,18 @@ class CacheTests(unittest.TestCase):
         self.assertNotEqual(old, (dest / "captioned.mp4").read_bytes())
         self.assertTrue(br.valid_video(dest / "captioned.mp4", data["video"], 2))
 
+    def test_v3_visual_voice_energy_and_caption_timing(self):
+        self.base=json.loads(Path("projects/v2_optics/project.json").read_text())
+        self.base["schema"]=4
+        self.base["shots"]=[dict(self.base["shots"][0],scene="mill_room",camera="sweep",action="explain")]
+        duration=self.base["shots"][0]["duration"];fps=self.base["video"]["fps"]
+        n=round(duration*fps)
+        first=self.folder(lambda d:d["shots"][0].update(voice_energy=[0]*n))
+        same=self.folder(lambda d:d["shots"][0].update(voice_energy=[0]*n,caption_end_frame=2))
+        self.assertEqual(first,same)
+        different=self.folder(lambda d:d["shots"][0].update(voice_energy=[1]*n))
+        self.assertNotEqual(first,different)
+
     def test_device_invalidates_cache(self):
         self.assertNotEqual(self.folder(), self.folder(device="GPU"))
 

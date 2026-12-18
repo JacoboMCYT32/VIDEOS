@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 import bpy
 
@@ -9,6 +10,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from mountain_station import build as build_v1
 from v2_scenes import build as build_v2
 from v22_scenes import build as build_v22
+from v23_quality import configure
+from v25_scenes import build as build_v25
 
 p=argparse.ArgumentParser()
 p.add_argument("--project",required=True)
@@ -22,7 +25,7 @@ args=p.parse_args(sys.argv[sys.argv.index("--")+1:])
 project=json.loads(Path(args.project).read_text())
 shot=next(s for s in project["shots"] if s["id"]==args.shot)
 v=project["video"]; count=round(shot["duration"]*v["fps"])
-scene=({1:build_v1,2:build_v2,3:build_v22}[project["schema"]])(shot,count)
+scene=build_v25(shot,count,v["fps"]) if project["schema"]==4 else ({1:build_v1,2:build_v2,3:build_v22}[project["schema"]])(shot,count)
 scene.render.engine="CYCLES"
 # Conserva el preset rápido; V2 dispone de perfiles de revisión y entrega.
 profiles={"preview":(16,.08),"review":(96,.025),"final":(128,.01)}
@@ -36,8 +39,10 @@ if project["schema"] in (2,3):
     scene.camera.data.dof.use_dof=shot.get("dof",False)
     if scene.camera.data.dof.use_dof:
         scene.camera.data.dof.aperture_fstop=8.0
+if project["schema"]==4: samples,threshold=configure(scene,shot,args.quality)
 scene.cycles.use_denoising=True
 scene.cycles.device="CPU"
+backend_name="CPU";device_names=[]
 if args.device=="GPU":
     prefs=bpy.context.preferences.addons["cycles"].preferences
     enabled=False
@@ -47,7 +52,7 @@ if args.device=="GPU":
             prefs.get_devices()
             if any(d.type==backend for d in prefs.devices):
                 for d in prefs.devices: d.use=(d.type==backend)
-                scene.cycles.device="GPU";enabled=True;break
+                scene.cycles.device="GPU";enabled=True;backend_name=backend;device_names=[d.name for d in prefs.devices if d.use];break
         except (TypeError,RuntimeError): pass
     if not enabled: raise RuntimeError("GPU de Cycles no disponible; utiliza CPU explícitamente")
 scene.render.resolution_x=v["width"];scene.render.resolution_y=v["height"]
@@ -66,6 +71,7 @@ if args.frames:
         scene.frame_set(f)
         tmp=output/f".frame_{f:06d}.tmp.png"
         scene.render.filepath=str(tmp)
+        started=time.perf_counter()
         try:
             bpy.ops.render.render(write_still=True)
         except RuntimeError as exc:
@@ -76,7 +82,10 @@ if args.frames:
         tmp.replace(output/f"frame_{f:06d}.png")
         info={"profile":args.quality,"samples_max":samples,"adaptive_threshold":threshold,
               "denoising":bool(scene.cycles.use_denoising),"camera_dof":bool(scene.camera.data.dof.use_dof),
-              "device":args.device}
+              "device":args.device,"backend":backend_name,"devices":device_names,
+              "elapsed_seconds":round(time.perf_counter()-started,3),"lens_mm":scene.camera.data.lens,
+              "exposure":scene.view_settings.exposure,"filter_width":scene.cycles.filter_width,
+              "resolution":[v["width"],v["height"]],"look":scene.view_settings.look}
         info_tmp=output/f".frame_{f:06d}.json.tmp"
         info_tmp.write_text(json.dumps(info,indent=2)+"\n")
         info_tmp.replace(output/f"frame_{f:06d}.json")

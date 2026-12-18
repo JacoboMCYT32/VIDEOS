@@ -34,7 +34,7 @@ def terrain(rng, grass, stone):
              (rng.uniform(.25,.58),rng.uniform(.20,.50),rng.uniform(.20,.48)),stone,rng)
 
 
-def lighthouse(shot,count):
+def lighthouse(shot,count,advanced=False,fps=24):
     rng=random.Random(shot['seed']);scene=bpy.context.scene
     world(scene,(.32,.51,.69),.55)
     ocean=textured('Océano profundo',(.023,.19,.23),.29,5)
@@ -121,7 +121,7 @@ def lighthouse(shot,count):
     for f,t in ((1,0),(count,1)):
         boat.location=(-4+.30*t,2.4+.15*t,-.58+.025*math.sin(t*math.tau));boat.rotation_euler.z=.3+.1*t
         boat.keyframe_insert('location',frame=f);boat.keyframe_insert('rotation_euler',frame=f)
-    actor('mara',(-.53,-1.3,.27),count,shot['action'],facing=.10,scale=.86)
+    actor('mara',(-.53,-1.3,.27),count,shot['action'],facing=.10,scale=.86,advanced=advanced,fps=fps,voice_energy=shot.get('voice_energy'))
     for x,y,r in ((-11,17,3.7),(8,21,4.9),(-3,27,5.3)):
         for j in range(4):
             rj=r*rng.uniform(.45,.85)
@@ -176,7 +176,7 @@ def lens_rotor(center,count,brass,glass,iron,glow):
     return rotor
 
 
-def lantern_room(shot,count):
+def lantern_room(shot,count,advanced=False,fps=24):
     rng=random.Random(shot['seed']);scene=bpy.context.scene
     world(scene,(.13,.25,.34),.40)
     floor=textured('Madera ahumada',(.22,.105,.043),.63,10)
@@ -227,8 +227,8 @@ def lantern_room(shot,count):
     ring('Aro piso',(0,.21,.168),.81,.025,brass)
     lens_rotor((0,.21,.77),count,brass,glass,iron,glow)
     curve('Cable de alimentación',[(.33,.33,.13),(.82,.90,.035),(1.62,1.39,.036),(2.37,1.62,.20)],.022,iron)
-    actor('mara',(-1.13,-.30,.015),count,shot['action'] if shot['action'] in ('explain','nod','idle') else 'idle',facing=-.12)
-    actor('elias',(1.19,.10,.015),count,'nod',facing=.18,scale=1.04)
+    actor('mara',(-1.13,-.30,.015),count,shot['action'] if advanced or shot['action'] in ('explain','nod','idle') else 'idle',facing=-.12,advanced=advanced,fps=fps,voice_energy=shot.get('voice_energy'))
+    actor('elias',(1.19,.10,.015),count,'listen' if advanced else 'nod',facing=.18,scale=1.04,advanced=advanced,fps=fps)
     # Techo, vigas y lámparas prácticas cuelgan a los lados, sin tapar el cuadro.
     box('Techo de la sala',(0,1.25,4.38),(10,6,.15),iron,.035)
     for x in (-2.7,2.7):
@@ -244,9 +244,9 @@ def lantern_room(shot,count):
     return {"wide":(0,.05,1.58),"detail":(0,.21,1.40),"person":(-1.19,-.25,1.65)}
 
 
-def build(shot,count):
+def build(shot,count,advanced=False,fps=24):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
-    points={'lighthouse':lighthouse,'lantern_room':lantern_room}[shot['scene']](shot,count)
+    points={'lighthouse':lighthouse,'lantern_room':lantern_room}[shot['scene']](shot,count,advanced,fps)
     cinematic(scene,shot['scene'],shot['camera'],count,points)
     return scene

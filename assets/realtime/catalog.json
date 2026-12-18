@@ -80,6 +80,30 @@
       "license": "project-original",
       "seed": 42,
       "status": "planned"
+    },
+    {
+      "id": "crate",
+      "kind": "prop",
+      "origin": "AI Film Studio procedural",
+      "license": "project-original",
+      "seed": 0,
+      "status": "implemented"
+    },
+    {
+      "id": "barrel",
+      "kind": "prop",
+      "origin": "AI Film Studio procedural",
+      "license": "project-original",
+      "seed": 0,
+      "status": "implemented"
+    },
+    {
+      "id": "bench",
+      "kind": "prop",
+      "origin": "AI Film Studio procedural",
+      "license": "project-original",
+      "seed": 0,
+      "status": "implemented"
     }
   ]
 }

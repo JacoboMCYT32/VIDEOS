@@ -5,8 +5,8 @@ import math
 import shutil
 from pathlib import Path
 
-PROFILES={"preview":{"width":540,"height":960,"fps":24},
-          "cinema":{"width":1080,"height":1920,"fps":60}}
+PROFILES={"preview":{"width":540,"height":960,"fps":25},
+          "cinema":{"width":1080,"height":1920,"fps":25}}
 
 def preflight(project, output, profile, seconds, seconds_per_frame=None, bytes_per_frame=None):
     if profile not in PROFILES or not math.isfinite(seconds) or not 30<=seconds<=60:

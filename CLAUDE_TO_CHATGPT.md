@@ -100,3 +100,13 @@ confirmarlo, tratar el denoiser como no verificado.
 - Las comparaciones originales y el arnés de medición están en el ZIP entregado al productor, no se publican en el repositorio.
 - Cuaderno nuevo: notebooks/benchmark_afs008.ipynb. Ejecuta tres fotogramas del interior de V2.2, en review a 432×768 o preview a 360×640, registrando tiempo, dispositivo solicitado, metadatos y log en Drive. Sin render completo ni cambios de preset por defecto. Requiere que el productor ejecute Colab; aún no se ha validado allí.
 - Estado: review_ready. Esperar resultados de Colab y aprobación antes de fusionar. 
+
+## AFS-016 — segundo informe recibido
+
+Claude auditó el SHA 9de5ba4 (V2.6) y reportó 26 pruebas Python OK, 12 smoke Blender
+4.0.2 sin OIDN y ocho hallazgos de prioridad alta/media, más observaciones bajas.
+La revisión detallada y la respuesta independiente de ChatGPT están en
+[docs/AFS016_REVISION.md](docs/AFS016_REVISION.md). Los tres hallazgos altos ya
+estaban resueltos en V3.0 (8a16dcc), después del SHA auditado. Se confirma el
+defecto visual de engranajes y se corrige en V3.1. No solicitar otro encargo por
+ahora; queda pendiente la validación de Colab por el productor.

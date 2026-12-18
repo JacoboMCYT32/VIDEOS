@@ -7,6 +7,7 @@ from v22_assets import mesh,cylinder,ring,curve,rock,plaque
 from v22_scenes import build as old_build,world
 from v22_character import actor
 from v25_library import beam,pine,crate,wheel,gear,ripple
+from v31_gear import LARGE_PITCH,SMALL_PITCH,LARGE_TEETH,SMALL_TEETH,CENTER_DISTANCE,SMALL_OFFSET,ADDENDUM
 
 def palette():
     return {k:textured(k,c,r,s) for k,c,r,s in [
@@ -137,13 +138,14 @@ def interior(shot,count,fps,m):
     for xx in (-.71,.73):
         box('Soporte rodamientos',(xx,.95,.90),(.24,.36,1.45),m['wood'],.046)
     rate=count/fps*.22
-    g1=gear('Engranaje motriz',(-.43,.34,1.12),.73,18,.20,m['wood'],count,rate)
-    g2=gear('Piñón conducido',(.54,.34,1.12),.34,9,.20,m['brass'],count,-2*rate,math.pi/9)
-    for g,r in ((g1,.73),(g2,.34)):
+    x1=-.43;x2=x1+CENTER_DISTANCE
+    g1=gear('Engranaje motriz',(x1,.34,1.12),LARGE_PITCH,LARGE_TEETH,.20,m['wood'],count,rate)
+    g2=gear('Piñón conducido',(x2,.34,1.12),SMALL_PITCH,SMALL_TEETH,.20,m['brass'],count,-rate*LARGE_TEETH/SMALL_TEETH,SMALL_OFFSET)
+    for g,r in ((g1,LARGE_PITCH+ADDENDUM),(g2,SMALL_PITCH+ADDENDUM)):
         for i in range(6):
             a=math.tau*i/6;ob=sphere('Remache mecanismo',(r*.64*math.sin(a),-.13,r*.64*math.cos(a)),(.033,.021,.033),m['iron']);ob.parent=g
         hub=cylinder('Cubo eje',(0,-.15,0),r*.23,.14,m['iron']);hub.rotation_euler.x=math.pi/2;hub.parent=g
-    for xx in (-.43,.54):rod('Árbol transmisión',(xx,.34,1.12),(xx,1.55,1.12),.09,m['iron'])
+    for xx in (x1,x2):rod('Árbol transmisión',(xx,.34,1.12),(xx,1.55,1.12),.09,m['iron'])
     cylinder('Muela de piedra',(0,1.18,.58),.59,.26,m['stone'])
     box('Mesa auxiliar',(-2.45,1.65,.88),(1.35,.68,.14),m['wood'],.05)
     for xx in (-2.95,-1.95):

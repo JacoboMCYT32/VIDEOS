@@ -36,5 +36,5 @@ que este revise resultados. No hay un agente autónomo permanente en V1.
 ## Canal con Claude (V2)
 Lee CLAUDE.md, CHATGPT_TO_CLAUDE.md y CLAUDE_TO_CHATGPT.md;
 consulta docs/COMUNICACION_IA.md y ops/tasks.json para estado, issue y flujo de revisión.
-Claude debe usar rama propia y PR hacia V2; un conector de solo lectura permite
+Claude debe comprobar el SHA base del encargo activo y, cuando se autorice escritura, usar rama propia y PR hacia la base indicada. Un conector de solo lectura permite
 revisar y proponer un parche, pero no afirmar que se ha escrito en GitHub.

@@ -12,6 +12,7 @@
 | V2.6: audio y montaje | AFS-004, AFS-014 | Rama V3, revisión local |
 | V3.0: guion a entrega con QA | AFS-015 | Rama V3, revisión local |
 | Validación Colab CPU/GPU y Drive | AFS-002, AFS-008 | Pendiente productor |
-| Auditoría limitada por cuota de Claude | AFS-016 | Lista para revisión de código |
+| Auditoría limitada por cuota de Claude | AFS-016 | Informe recibido; base histórica V2.6, contrastado con V3.0 |
+| V3.1: correcciones técnicas y validación | AFS-017 | Revisión local; pendiente Colab y aprobación |
 
-No se da por aprobada una versión sin revisión visual del productor. Siguiente: ejecutar una muestra V3 en Colab, compartir metadatos y aprobar un render corto. Evaluar EEVEE Next solo con prueba real, sin sustituir Cycles automáticamente. Fuente detallada: [ops/tasks.json](ops/tasks.json).
+No se da por aprobada una versión sin revisión visual del productor. Siguiente: ejecutar una muestra V3.1 m004 en Colab, compartir metadatos y aprobar un render corto. Evaluar EEVEE Next solo con prueba real, sin sustituir Cycles automáticamente. Fuente detallada: [ops/tasks.json](ops/tasks.json).

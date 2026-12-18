@@ -13,7 +13,7 @@ from fractions import Fraction
 from pathlib import Path
 from blender_runner import load,render,BLENDER_DIR
 from studio import ID,atomic_json,valid_video
-from audio_pipeline import prepare as prepare_audio,mux,media_info
+from audio_pipeline import prepare as prepare_audio,mux,media_info,pcm_info,RATE,relative_audio_path
 
 RESOLUTIONS={'preview':(360,640,12),'review':(540,960,24),'final':(1080,1920,30)}
 CATALOG={
@@ -49,6 +49,8 @@ def compile_script(script,mode):
         for key in ('narration','voice_file','sfx_file'):
             if key in source and (not isinstance(source[key],str) or len(source[key])>(300 if key=='narration' else 4096)):
                 raise ValueError(key+' inválido')
+        for key in ('voice_file','sfx_file'):
+            if source.get(key):relative_audio_path(source[key])
         if 'sfx' in source and source['sfx'] not in ('water','mechanism'):raise ValueError('sfx inválido')
         if source.get('sfx') and source.get('sfx_file'):raise ValueError('Selecciona un solo efecto por plano')
         shot={k:copy.deepcopy(v) for k,v in source.items() if k in VISUAL_KEYS}
@@ -61,13 +63,15 @@ def compile_script(script,mode):
         p=Path(tmp)/'manifest.json';atomic_json(p,manifest);load(p)
     return manifest
 
-def prepare_project(script_path,work,mode,tts,voice_language):
+def prepare_project(script_path,work,mode,tts,voice_language,audio_root=None):
     script=read_json(script_path);manifest=compile_script(script,mode)
     work=Path(work).resolve();work.mkdir(parents=True,exist_ok=True)
     # Si se interrumpe una preparación, no habilitar render con un audio a medias.
     record=work/'production.json';atomic_json(record,{'state':'preparing','quality':mode})
     try:
-        audio=prepare_audio(manifest,script['shots'],Path(script_path).resolve().parent,work/'audio',tts,voice_language)
+        base=Path(audio_root).resolve() if audio_root is not None else Path(script_path).resolve().parent
+        if not base.is_dir():raise ValueError('La carpeta de audio elegida no existe')
+        audio=prepare_audio(manifest,script['shots'],base,work/'audio',tts,voice_language)
         project=work/'project.json';atomic_json(project,manifest);load(project)
         state={'state':'prepared','quality':mode,'project':str(project),'audio':audio,
                'duration_frames':sum(round(s['duration']*manifest['video']['fps']) for s in manifest['shots']),
@@ -79,8 +83,16 @@ def prepare_project(script_path,work,mode,tts,voice_language):
 def prepared(work):
     work=Path(work).resolve();state=read_json(work/'production.json')
     if state.get('state')!='prepared':raise ValueError('Ejecuta prepare correctamente primero')
-    project=Path(state['project']);manifest=load(project)
-    if not Path(state['audio']['track']).is_file():raise FileNotFoundError('Falta la pista preparada')
+    project=Path(state['project']).resolve();track=Path(state['audio']['track']).resolve()
+    if project!=(work/'project.json').resolve() or track!=(work/'audio'/'timeline.wav').resolve():
+        raise ValueError('El registro preparado no apunta a los archivos del directorio de trabajo')
+    manifest=load(project)
+    if not track.is_file():raise FileNotFoundError('Falta la pista preparada')
+    fps=manifest['video']['fps'];frames=sum(round(s['duration']*fps) for s in manifest['shots'])
+    expected=round(frames*RATE/fps)
+    if (state['duration_frames']!=frames or state['audio']['samples']!=expected or pcm_info(track)!=expected
+            or track.stat().st_size<expected*2+44):
+        raise ValueError('Audio o manifiesto desincronizado: ejecuta prepare nuevamente')
     return work,state,project,manifest
 
 def sample(work,device,blender,shot_id=None):
@@ -121,15 +133,19 @@ def deliver(work,device,blender,music=None,music_license=None,approve=False):
     if music and not music_license:raise ValueError('Indica licencia/autorización de la música')
     delivery=work/'delivery';delivery.mkdir(exist_ok=True)
     atomic_json(delivery/'qa.json',{'state':'rendering','technical_pass':False})
-    render(project,work/'renders',state['quality'],device,blender,burn_captions=True)
-    status=read_json(work/'renders'/data['id']/state['quality']/'status.json')
-    source=status.get('captioned',status['final']);target=delivery/'video.mp4'
-    mux(source,state['audio']['track'],target,music,music_license)
-    result=qa(target,data)
-    result.update(state='review_ready' if result['technical_pass'] else 'error',video=str(target),render_status=status,
-                  music_license=music_license,audio=state['audio'],
-                  quality_warnings=[s.get('quality_warning') for s in status['shots'] if s.get('quality_warning')])
-    atomic_json(delivery/'qa.json',result)
+    try:
+        render(project,work/'renders',state['quality'],device,blender,burn_captions=True)
+        status=read_json(work/'renders'/data['id']/state['quality']/'status.json')
+        source=status.get('captioned',status['final']);target=delivery/'video.mp4'
+        mux(source,state['audio']['track'],target,music,music_license)
+        result=qa(target,data)
+        result.update(state='review_ready' if result['technical_pass'] else 'error',video=str(target),render_status=status,
+                      music_license=music_license,audio=state['audio'],
+                      quality_warnings=[s.get('quality_warning') for s in status['shots'] if s.get('quality_warning')])
+        atomic_json(delivery/'qa.json',result)
+    except Exception as exc:
+        atomic_json(delivery/'qa.json',{'state':'error','technical_pass':False,'error':str(exc)})
+        raise
     if not result['technical_pass']:raise RuntimeError('Entrega no supera QA técnica')
     return result
 
@@ -137,7 +153,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
     d=sub.add_parser('draft');d.add_argument('--text',required=True);d.add_argument('--out',required=True);d.add_argument('--id',required=True);d.add_argument('--title',required=True);d.add_argument('--theme',choices=tuple(CATALOG),default='watermill')
     q=sub.add_parser('plan');q.add_argument('--script',required=True);q.add_argument('--mode',choices=tuple(RESOLUTIONS),default='preview')
-    a=sub.add_parser('prepare');a.add_argument('--script',required=True);a.add_argument('--work',required=True);a.add_argument('--mode',choices=tuple(RESOLUTIONS),default='preview');a.add_argument('--tts',choices=['off','espeak'],default='off');a.add_argument('--voice-language',default='es')
+    a=sub.add_parser('prepare');a.add_argument('--script',required=True);a.add_argument('--work',required=True);a.add_argument('--mode',choices=tuple(RESOLUTIONS),default='preview');a.add_argument('--tts',choices=['off','espeak'],default='off');a.add_argument('--voice-language',default='es');a.add_argument('--audio-root',help='Carpeta privada de audio autorizada; por defecto la del guion')
     for name in ('sample','stills','render'):
         b=sub.add_parser(name);b.add_argument('--work',required=True);b.add_argument('--device',choices=['CPU','GPU'],default='CPU');b.add_argument('--blender',default=os.environ.get('BLENDER','blender'))
         if name=='sample':b.add_argument('--shot')
@@ -147,7 +163,7 @@ def main():
         script=draft(Path(a.text).read_text(encoding='utf-8'),a.id,a.title,a.theme);compile_script(script,'preview')
         out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True);atomic_json(out,script);r={'script':str(out),'shots':len(script['shots'])}
     elif a.command=='plan':r=compile_script(read_json(a.script),a.mode)
-    elif a.command=='prepare':r=prepare_project(a.script,a.work,a.mode,a.tts,a.voice_language)
+    elif a.command=='prepare':r=prepare_project(a.script,a.work,a.mode,a.tts,a.voice_language,a.audio_root)
     elif a.command=='sample':r=sample(a.work,a.device,a.blender,a.shot)
     elif a.command=='stills':r=review(a.work,a.device,a.blender)
     else:r=deliver(a.work,a.device,a.blender,a.music,a.music_license,a.approve)

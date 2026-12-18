@@ -3,14 +3,16 @@
 Sistema de producción semiautomatizada de videos con ChatGPT, Antigravity,
 GitHub, Google Colab y Google Drive. No necesita claves de IA ni Claude de pago.
 
-## V3.0 — producción desde un guion editable
+## V3.1 — revisión técnica de V3.0 (en rama separada)
 
 - [Guía de V3.0, flujo y límites](docs/V3.md)
-- [Abrir cuaderno de Colab](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v3/notebooks/render_v3.ipynb)
+- [Abrir cuaderno de Colab](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-v3.1/notebooks/render_v3.ipynb)
 - `python filmstudio.py plan --script projects/v3_watermill/script.json`
 - `python filmstudio.py prepare --script projects/v3_watermill/script.json --work work_v3 --tts espeak`
 - `python filmstudio.py sample --work work_v3 --shot m001`
 - Tras aprobar, `python filmstudio.py render --work work_v3 --approve`.
+
+V3.1 corrige la geometría de los engranajes, valida rutas de audio y reanudación, y prueba la actuación evaluada. Consulta [la revisión AFS-016](docs/AFS016_REVISION.md).
 
 V2.3 a V3.0: óptica y color, personajes con 40 huesos, ambientes de molino,
 mecanismos, preparación de voz/efectos, mezcla y QA. Usar primero preview.

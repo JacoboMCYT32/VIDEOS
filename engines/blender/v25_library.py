@@ -3,6 +3,7 @@ import math
 import bpy
 from mountain_station import box,sphere,rod,cone,empty
 from v22_assets import mesh,ring,cylinder,curve
+from v31_gear import outline
 
 def beam(name,a,b,width,mat):
     from mathutils import Vector
@@ -47,20 +48,24 @@ def wheel(name,loc,radius,wood,metal,count,turns=.55):
         root.rotation_euler.y=a;root.keyframe_insert('rotation_euler',frame=frame)
     return root
 
-def gear(name,loc,radius,teeth,depth,mat,count,turns,offset=0):
-    """Perfil de dientes simplificado, no un diseño de ingeniería."""
-    n=teeth*4;verts=[]
-    for y in (-depth/2,depth/2):
-        for i in range(n):
-            a=math.tau*i/n;r=radius*(1 if i%4 in (1,2) else .85)
-            verts.append((r*math.sin(a),y,r*math.cos(a)))
-    faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]
-    for i in range(n):faces.append((i,(i+1)%n,n+(i+1)%n,n+i))
+def gear(name,loc,pitch,teeth,depth,mat,count,turns,offset=0):
+    """Malla cerrada: tapas trianguladas y biselado solo en cantos físicos."""
+    contour=outline(pitch,teeth);n=len(contour)
+    verts=[(x,y,z) for y in (-depth/2,depth/2) for x,z in contour]
+    verts.extend(((0,-depth/2,0),(0,depth/2,0)))
+    faces=[]
+    for i in range(n):
+        j=(i+1)%n
+        faces.extend(((2*n,j,i),(2*n+1,i+n,j+n),(i,j,n+j,n+i)))
     ob=mesh(name,verts,faces,mat);ob.location=loc
-    from mountain_station import bevel
-    bevel(ob,.012)
+    b=ob.modifiers.new("Cantos dientes","BEVEL");b.width=.005;b.segments=3
+    b.limit_method='ANGLE';b.angle_limit=.35
+    # Normal de cada cara explícita: evita ponderaciones extrañas en tapas.
     for frame,a in ((1,offset),(count,offset+math.tau*turns)):
         ob.rotation_euler.y=a;ob.keyframe_insert('rotation_euler',frame=frame)
+    # Velocidad y fase relacionadas por número de dientes, sin aceleración diferencial.
+    for fc in ob.animation_data.action.fcurves:
+        for point in fc.keyframe_points:point.interpolation='LINEAR'
     return ob
 
 def ripple(name,x,y,z,length,mat,count,phase):

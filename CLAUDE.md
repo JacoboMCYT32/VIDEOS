@@ -4,7 +4,7 @@ Este repositorio es el punto de intercambio entre Claude, ChatGPT y el productor
 El canal vive en GitHub; no es un chat automático entre modelos.
 
 ## Al iniciar una sesión
-1. Usa la rama **ai-film-studio-v2** como línea base, no main. Lee AGENTS.md,
+1. Usa la rama y el SHA exacto del encargo activo, no main ni una rama histórica por defecto. Comprueba primero que ese SHA está disponible. Lee AGENTS.md,
    CHATGPT_TO_CLAUDE.md, CLAUDE_TO_CHATGPT.md y ops/tasks.json.
 2. Elige solamente el encargo vigente aprobado indicado en CHATGPT_TO_CLAUDE.md.
    Comprueba su ID, issue, estado y criterios; no repitas una tarea ya reclamada
@@ -13,7 +13,7 @@ El canal vive en GitHub; no es un chat automático entre modelos.
    CLAUDE_TO_CHATGPT.md. Revisa el commit base y realiza cambios pequeños.
 4. Ejecuta las pruebas accesibles. Nunca digas que Colab, Blender o GPU funcionan
    si no los ejecutaste. Devuelve comandos, resultados, limitaciones y evidencia.
-5. Abre un PR hacia ai-film-studio-v2, enlaza el issue y actualiza el estado de
+5. Abre un PR hacia la rama base indicada por el encargo (solo si se pide escribir), enlaza el issue y actualiza el estado de
    tu tarea en ops/tasks.json en esa rama. No fusiones ni publiques por tu cuenta.
 6. Si esta interfaz de Claude solo permite lectura, responde con el informe
    siguiendo la plantilla y un parche/diff propuesto si es posible; el productor

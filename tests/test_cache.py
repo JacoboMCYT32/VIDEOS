@@ -111,6 +111,20 @@ class CacheTests(unittest.TestCase):
         different=self.folder(lambda d:d["shots"][0].update(voice_energy=[1]*n))
         self.assertNotEqual(first,different)
 
+    def test_partial_metadata_resume_only_missing_unit(self):
+        folder=self.folder()
+        directory=self.root/"out"/self.base["id"]/"preview"/"s001"/folder
+        frames=sorted(directory.glob("frame_*.png"))
+        self.assertGreaterEqual(len(frames),2)
+        unchanged=frames[0].stat().st_mtime_ns
+        broken=frames[1]
+        broken.with_suffix(".json").write_text("{broken",encoding="utf-8")
+        previous=broken.stat().st_mtime_ns
+        self.assertEqual(folder,self.folder())
+        self.assertEqual(frames[0].stat().st_mtime_ns,unchanged)
+        self.assertNotEqual(broken.stat().st_mtime_ns,previous)
+        self.assertTrue(br.record_valid(broken.with_suffix(".json")))
+
     def test_device_invalidates_cache(self):
         self.assertNotEqual(self.folder(), self.folder(device="GPU"))
 

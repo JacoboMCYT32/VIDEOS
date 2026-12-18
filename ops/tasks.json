@@ -207,15 +207,28 @@
     },
     {
       "owner": "Claude",
-      "status": "ready",
+      "status": "review_ready",
       "branch": "ai-film-studio-v3",
       "id": "AFS-016",
       "title": "Revisión breve de Claude (cuota limitada)",
       "depends_on": [
         "AFS-015"
       ],
-      "evidence": "Mensaje breve en CHATGPT_TO_CLAUDE.md; máximo tres hallazgos de alta prioridad, no render ni instalación.",
-      "limitation": "Pendiente de que el productor inicie Claude; no se necesita API ni escritura."
+      "evidence": "Informe Claude entregado por ZIP; SHA auditado 9de5ba4 (V2.6). Contrastado con V3.0 8a16dcc vía GitHub. Tres hallazgos altos ya resueltos en V3.0; defectos restantes tratados en AFS-017.",
+      "limitation": "Claude usó Blender 4.0.2 CPU sin GPU/OIDN, no Colab. No necesita otro encargo."
+    },
+    {
+      "id": "AFS-017",
+      "owner": "ChatGPT",
+      "title": "V3.1: revisión técnica AFS-016 y robustez de entrega",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3.1",
+      "depends_on": [
+        "AFS-015",
+        "AFS-016"
+      ],
+      "evidence": "37 pruebas Python OK y una omitida (eSpeak real), 5 smoke V3, 4 regresiones V2.2 y prueba Blender de apoyo/dedos; 181 fases de engranaje sin cruce de aristas; muestras antes/después m004 a 540×960, 96 muestras en Blender 4.3.2; 4 frames de entrega real con señal de prueba, efectos, subtítulos y QA 5/5. Rutas relativas, PCM preflight, caché de PNG y metadatos, estado de error y cuaderno review m004. docs/AFS016_REVISION.md. Recuperación real de metadato corrupto: solo se regeneró el fotograma 2/4; QA superada.",
+      "limitation": "Colab/GPU/denoiser/eSpeak real pendientes; no representa render narrado completo ni ingeniería de engranajes. No se fusiona sin aprobación."
     }
   ]
 }

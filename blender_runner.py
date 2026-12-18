@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from studio import ID, atomic_json, valid_video
 from captioning import write_captions
 from engines.blender.v23_quality import validate as validate_quality
-from engines.blender.v24_motion import ACTIONS
+from engines.blender.v24_motion import SCENE_ACTIONS
 
 ROOT=Path(__file__).resolve().parent
 BLENDER_DIR=ROOT/"engines"/"blender"
@@ -45,7 +45,7 @@ def load(path):
                 if s.get("scene") not in (("lighthouse","lantern_room","watermill","mill_room") if data["schema"]==4 else ("lighthouse","lantern_room")) or s.get("camera") not in (("sweep","mechanism","reaction","detail") if data["schema"]==4 and s.get("scene") in ("watermill","mill_room") else ("sweep","mechanism","reaction")):
                     raise ValueError("Plantilla o cámara V2.2 no admitida")
                 actions={"lighthouse":("walk","idle","nod"),"lantern_room":("explain","nod","idle")}
-                if s.get("action") not in (ACTIONS if data["schema"]==4 else actions[s["scene"]]): raise ValueError("Acción V2.2 no admitida en este ambiente")
+                if s.get("action") not in (SCENE_ACTIONS[s["scene"]] if data["schema"]==4 else actions[s["scene"]]): raise ValueError("Acción no admitida en este ambiente")
             if data["schema"]==4:
                 validate_quality(s)
                 if "caption_end_frame" in s and (type(s["caption_end_frame"]) is not int or not 1<=s["caption_end_frame"]<=round(s["duration"]*v["fps"])):
@@ -66,6 +66,15 @@ def frame_valid(path,v):
             im.verify()
         return True
     except (OSError,ValueError,SyntaxError): return False
+
+
+def record_valid(path):
+    """Un PNG sin metadatos confirmados no es una unidad de render completa."""
+    try:
+        data=json.loads(Path(path).read_text())
+        return isinstance(data,dict) and type(data.get("denoising")) is bool
+    except (OSError,ValueError,UnicodeError):
+        return False
 
 
 def cmd(*args):
@@ -94,16 +103,19 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
             frames=sorted(set(frames))
             item={"id":s["id"],"total_frames":total,"completed":0,"state":"rendering"}
             status["shots"].append(item);atomic_json(state,status)
-            missing=[f for f in frames if not frame_valid(folder/f"frame_{f:06d}.png",v)]
+            def frame_complete(f):
+                return (frame_valid(folder/f"frame_{f:06d}.png",v)
+                        and record_valid(folder/f"frame_{f:06d}.json"))
+            missing=[f for f in frames if not frame_complete(f)]
             # Renders de lotes pequeños: cada PNG se confirma de forma atómica.
             for i in range(0,len(missing),12):
                 group=missing[i:i+12]
                 cmd(blender,"-b","--factory-startup","--python-exit-code","1","--python",BLENDER_DIR/"render_shot.py","--",
                     "--project",Path(path).resolve(),"--shot",s["id"],"--output",folder,"--quality",quality,
                     "--device",device,"--frames",",".join(map(str,group)),"--save-blend")
-                if any(not frame_valid(folder/f"frame_{f:06d}.png",v) for f in group):
+                if any(not frame_complete(f) for f in group):
                     raise RuntimeError("Blender no terminó el lote de forma válida")
-                item["completed"]=sum(frame_valid(folder/f"frame_{f:06d}.png",v) for f in frames)
+                item["completed"]=sum(frame_complete(f) for f in frames)
                 atomic_json(state,status)
             item["completed"]=len(frames)
             # Estado real, incluso al retomar una caché parcial.
@@ -135,7 +147,7 @@ def render(path,output,quality,device,blender,still_only=False,burn_captions=Fal
                 item["state"]="stills_ready";item["folder"]=str(folder);item["review"]=str(folder/"review.jpg");atomic_json(state,status)
                 continue
             target=folder/"shot.mp4"
-            if not valid_video(target,v,total):
+            if missing or not valid_video(target,v,total):
                 tmp=folder/"shot.partial.mp4"
                 cmd("ffmpeg","-v","error","-y","-framerate",v["fps"],"-start_number","1","-i",folder/"frame_%06d.png",
                     "-frames:v",total,"-c:v","libx264","-pix_fmt","yuv420p","-crf",16 if quality in ("review","final") else 18,"-movflags","+faststart",tmp)

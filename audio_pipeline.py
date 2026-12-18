@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 import wave
-from pathlib import Path
+from pathlib import Path,PureWindowsPath
 
 RATE=48000
 
@@ -28,9 +28,38 @@ def write_pcm(path,samples):
     with wave.open(str(path),'wb') as f:
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(RATE);f.writeframes(data.tobytes())
 
+def relative_audio_path(relative):
+    """Valida la sintaxis portable de una ruta de activo."""
+    if not isinstance(relative,str) or not relative.strip() or any(c in relative for c in ("\\",":","\x00")):
+        raise ValueError("Ruta de audio inválida: usa una ruta relativa")
+    raw=Path(relative)
+    if raw.is_absolute() or PureWindowsPath(relative).is_absolute() or ".." in raw.parts:
+        raise ValueError("El audio debe permanecer dentro de su carpeta base")
+    if raw.suffix.lower() not in {'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus'}:
+        raise ValueError("Formato de audio local no admitido")
+    return raw
+
+def asset_path(base,relative):
+    """Solo activos locales relativos al directorio elegido por el productor."""
+    raw=relative_audio_path(relative)
+    base=Path(base).resolve()
+    target=(base/raw).resolve()
+    if not target.is_relative_to(base):
+        raise ValueError("El enlace de audio sale de la carpeta base")
+    if target.suffix.lower() not in {'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus'}:
+        raise ValueError("Formato de audio local no admitido")
+    if not target.is_file():raise FileNotFoundError("No se encuentra el activo relativo "+relative)
+    return target
+
+def pcm_info(path):
+    with wave.open(str(path),'rb') as f:
+        if (f.getnchannels(),f.getsampwidth(),f.getframerate())!=(1,2,RATE):
+            raise ValueError('PCM requerido: mono, 16 bits, 48 kHz')
+        return f.getnframes()
+
 def convert(source,dest):
     if not Path(source).is_file():raise FileNotFoundError(source)
-    run('ffmpeg','-v','error','-y','-i',source,'-map','0:a:0','-vn','-ac',1,'-ar',RATE,'-c:a','pcm_s16le',dest)
+    run('ffmpeg','-v','error','-y','-protocol_whitelist','file,pipe','-i',source,'-map','0:a:0','-vn','-ac',1,'-ar',RATE,'-c:a','pcm_s16le',dest)
     return pcm(dest)
 
 def synthesize(text,dest,voice='es'):
@@ -79,14 +108,16 @@ def mix_pcm(voice,fx,n):
 def prepare(manifest,script_shots,base,folder,tts='off',voice_language='es'):
     """Ajusta duración a voz, genera pista exacta por fotogramas y envolvente."""
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+    if len(manifest['shots'])!=len(script_shots):raise ValueError('Guion y manifiesto tienen cantidades distintas de planos')
     fps=manifest['video']['fps'];all_samples=array.array('h');records=[];frame_cursor=0
     for shot,source in zip(manifest['shots'],script_shots):
         text=source.get('narration','').strip()
         voice=array.array('h');kind='silence'
         if source.get('voice_file'):
-            voice=convert(Path(base)/source['voice_file'],folder/(shot['id']+'_voice.wav'));kind='recorded'
+            voice=convert(asset_path(base,source['voice_file']),folder/(shot['id']+'_voice.wav'));kind='recorded'
         elif text and tts=='espeak':
             voice=synthesize(text,folder/(shot['id']+'_voice.wav'),voice_language);kind='espeak'
+        if kind!='silence' and not voice:raise ValueError('La pista de voz está vacía: '+shot['id'])
         # Duraciones siempre enteras en fotogramas. Margen de cola sin cortar palabras.
         min_frames=round(shot['duration']*fps)
         voice_frames=math.ceil(len(voice)*fps/RATE)
@@ -100,7 +131,7 @@ def prepare(manifest,script_shots,base,folder,tts='off',voice_language='es'):
         frame_cursor+=count
         fx=array.array('h')
         if source.get('sfx_file'):
-            fx=convert(Path(base)/source['sfx_file'],folder/(shot['id']+'_sfx.wav'))
+            fx=convert(asset_path(base,source['sfx_file']),folder/(shot['id']+'_sfx.wav'))
         elif source.get('sfx'):
             fx=procedural_effect(source['sfx'],n,shot['seed'])
         all_samples.extend(mix_pcm(voice,fx,n))

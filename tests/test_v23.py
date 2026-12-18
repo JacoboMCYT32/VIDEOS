@@ -11,3 +11,13 @@ class QualityTests(unittest.TestCase):
             for k,v in [('look','bogus'),('lens_mm',4),('exposure',True),('samples',300),('fstop',1)]:
                 d=copy.deepcopy(data);d['shots'][0][k]=v;p.write_text(json.dumps(d))
                 with self.subTest(k=k),self.assertRaises(ValueError):load(p)
+
+    def test_actions_require_compatible_scene(self):
+        data=json.loads(Path('projects/v3_watermill/project.json').read_text())
+        with tempfile.TemporaryDirectory() as t:
+            p=Path(t)/'p.json'
+            for index,action in ((0,'work'),(2,'walk')):
+                changed=copy.deepcopy(data);changed['shots'][index]['action']=action
+                p.write_text(json.dumps(changed))
+                with self.subTest(index=index),self.assertRaises(ValueError):load(p)
+            p.write_text(json.dumps(data));self.assertEqual(len(load(p)['shots']),5)

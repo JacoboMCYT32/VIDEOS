@@ -2,6 +2,14 @@
 import math
 
 ACTIONS={'idle','walk','nod','explain','inspect','work','react','listen'}
+# Los interiores no tienen rutas de marcha verificadas. Los exteriores no
+# ofrecen una mesa de trabajo. No se promete manipulación/contacto con objetos.
+SCENE_ACTIONS={
+    'lighthouse':ACTIONS-{'work'},
+    'watermill':ACTIONS-{'work'},
+    'lantern_room':ACTIONS-{'walk'},
+    'mill_room':ACTIONS-{'walk'},
+}
 WALK_SPEED=.49
 PERIOD=.84
 STANCE=.64

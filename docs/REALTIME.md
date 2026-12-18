@@ -26,3 +26,7 @@ El navegador se instala por separado. Se sirve el motor desde el ZIP mediante ru
 ## Evidencia
 
 Pruebas unitarias de rutas, caché, validación, aprobación y entrada de navegador; sintaxis JS revisada. El navegador Chromium local no tiene binario disponible; no se ha ejecutado un render real con esta escena. La prueba Colab es la puerta de la siguiente versión. No publicar todavía el primer Short.
+
+## Diagnóstico de tiempos AFS-019
+
+La rama de diagnóstico registra `browser_launch_seconds`, `setup_seconds`, `capture_seconds` y `seconds_per_new_frame` por plano (arranque del navegador a nivel global). La captura incluye validación JPEG, escritura y reporte de progreso; no es tiempo GPU puro. Una ejecución cached no aporta una medición nueva. Guarda el informe de m001 antes de ejecutar m004. Comparar ambos con el mismo perfil y dispositivo. No hay resultados reales todavía.

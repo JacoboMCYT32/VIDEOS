@@ -135,3 +135,7 @@ en YouTube ni se contratan servicios de pago.
 - V4: proyecto largo por lotes con revisión y aprobación humana.
 
 Consulta `ops/tasks.json` para la siguiente tarea y `AGENTS.md` para las reglas.
+
+## V3.3 — motor alternativo Realtime (experimental)
+
+Prioridad nueva: Three.js/WebGL con el ZIP privado del productor; Blender V3.2 se conserva. [Cuaderno Colab](https://colab.research.google.com/github/JacoboMCYT32/VIDEOS/blob/ai-film-studio-realtime-v3.3/notebooks/render_realtime.ipynb) y [guía](docs/REALTIME.md). Primero medir seis fotogramas; el render completo requiere aprobación. No subir el ZIP a GitHub.

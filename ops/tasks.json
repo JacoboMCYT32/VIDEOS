@@ -245,14 +245,14 @@
     {
       "id": "AFS-019",
       "owner": "ChatGPT",
-      "title": "V3.3: personajes y entornos elaborados",
-      "status": "planned",
-      "branch": null,
+      "title": "V3.3: transición a motor Three.js/WebGL",
+      "status": "review_ready",
+      "branch": "ai-film-studio-realtime-v3.3",
       "depends_on": [
         "AFS-018"
       ],
-      "evidence": "Pendiente. Diseño original y activos autorizados; comparaciones de cara, silueta, materiales, entorno e iluminación.",
-      "limitation": "No iniciar sin decidir dirección visual y revisar rendimiento."
+      "evidence": "Adaptador original, escena de molino, CLI con sonda, caché y entrega; cuaderno CPU Colab y pruebas unitarias. Ver docs/REALTIME.md.",
+      "limitation": "Sin ejecución Chromium local; rendimiento y resultado visual pendientes de medición real por el productor. CPU reduce escala interna 3D. No subir ZIP privado."
     },
     {
       "id": "AFS-020",

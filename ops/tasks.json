@@ -229,6 +229,42 @@
       ],
       "evidence": "37 pruebas Python OK y una omitida (eSpeak real), 5 smoke V3, 4 regresiones V2.2 y prueba Blender de apoyo/dedos; 181 fases de engranaje sin cruce de aristas; muestras antes/después m004 a 540×960, 96 muestras en Blender 4.3.2; 4 frames de entrega real con señal de prueba, efectos, subtítulos y QA 5/5. Rutas relativas, PCM preflight, caché de PNG y metadatos, estado de error y cuaderno review m004. docs/AFS016_REVISION.md. Recuperación real de metadato corrupto: solo se regeneró el fotograma 2/4; QA superada.",
       "limitation": "Colab/GPU/denoiser/eSpeak real pendientes; no representa render narrado completo ni ingeniería de engranajes. No se fusiona sin aprobación."
+    },
+    {
+      "id": "AFS-018",
+      "owner": "ChatGPT",
+      "title": "V3.2: render eficiente sin recortar perfiles de Cycles",
+      "status": "review_ready",
+      "branch": "ai-film-studio-v3.2",
+      "depends_on": [
+        "AFS-017"
+      ],
+      "evidence": "Blender 4.3.2 CPU: 13 frames 320×568, 8 muestras, m004, comparación lote 12+1 (40.571s) vs un proceso (34.380s), error RGB medio máximo 0.00000551/255 y diferencia máxima 1/255. Prueba persistente de 3 frames sin OIDN: corregido fallo de sesión; CPU predeterminado sin persistencia. Entrega real 4 frames, 1 reutilizado y QA 5/5. Pruebas y detalles en docs/V32.md.",
+      "limitation": "No se ha medido T4 ni OIDN. El perfil 8 muestras es solo diagnóstico. Caché V31 no importada; nueva rama/Drive V32. Pendiente GPU y aprobación del productor; no se fusiona."
+    },
+    {
+      "id": "AFS-019",
+      "owner": "ChatGPT",
+      "title": "V3.3: personajes y entornos elaborados",
+      "status": "planned",
+      "branch": null,
+      "depends_on": [
+        "AFS-018"
+      ],
+      "evidence": "Pendiente. Diseño original y activos autorizados; comparaciones de cara, silueta, materiales, entorno e iluminación.",
+      "limitation": "No iniciar sin decidir dirección visual y revisar rendimiento."
+    },
+    {
+      "id": "AFS-020",
+      "owner": "ChatGPT",
+      "title": "V3.4: animación y primer Short publicable",
+      "status": "planned",
+      "branch": null,
+      "depends_on": [
+        "AFS-019"
+      ],
+      "evidence": "Pendiente. Validar guion, continuidad, voz, derechos, 1080×1920, calidad artística y QA; publicación manual del productor.",
+      "limitation": "No afirmar entrega publicable antes de evaluación humana."
     }
   ]
 }

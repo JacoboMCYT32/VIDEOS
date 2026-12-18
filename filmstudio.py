@@ -1,4 +1,4 @@
-"""AI Film Studio 3.0 — guion editable → preparación → aprobación → entrega.
+"""AI Film Studio 3.2 — guion editable → preparación → aprobación → entrega.
 No genera modelos arbitrarios ni llama APIs: usa la biblioteca original y FFmpeg.
 """
 import argparse
@@ -95,21 +95,24 @@ def prepared(work):
         raise ValueError('Audio o manifiesto desincronizado: ejecuta prepare nuevamente')
     return work,state,project,manifest
 
-def sample(work,device,blender,shot_id=None):
+def probe(work,device,blender,shot_id=None,frames=2,**options):
+    """Muestras reutilizables del mismo perfil, sin montar ni comenzar la entrega."""
     work,state,project,data=prepared(work)
-    shot=next((s for s in data['shots'] if s['id']==shot_id),None) if shot_id else data['shots'][0]
-    if shot is None:raise ValueError('Plano desconocido')
-    n=round(shot['duration']*data['video']['fps']);f=max(1,round((1+n)/2))
-    folder=work/'samples'/state['quality']/device/shot['id'];folder.mkdir(parents=True,exist_ok=True)
-    subprocess.run([blender,'-b','--factory-startup','--python-exit-code','1','--python',str(BLENDER_DIR/'render_shot.py'),'--',
-                    '--project',str(project),'--shot',shot['id'],'--output',str(folder),'--quality',state['quality'],'--device',device,'--frames',str(f)],check=True)
+    if not 1<=frames<=3:raise ValueError('La calibración admite 1–3 fotogramas por plano')
+    return render(project,work/'renders',state['quality'],device,blender,
+                  probe_frames=frames,only_shot=shot_id,**options)
+
+def sample(work,device,blender,shot_id=None,**options):
+    work,state,project,data=prepared(work)
+    chosen=shot_id or data['shots'][0]['id']
+    result=probe(work,device,blender,chosen,1,**options)
+    item=result['shots'][0];f=item['frames'][0];folder=Path(item['folder'])
     result={'image':str(folder/f'frame_{f:06d}.png'),'metadata':read_json(folder/f'frame_{f:06d}.json')}
     atomic_json(work/'sample.json',result);return result
 
-def review(work,device,blender):
+def review(work,device,blender,**options):
     work,state,project,data=prepared(work)
-    render(project,work/'renders',state['quality'],device,blender,still_only=True)
-    return read_json(work/'renders'/data['id']/state['quality']/'status.json')
+    return render(project,work/'renders',state['quality'],device,blender,still_only=True,**options)
 
 def qa(path,manifest):
     v=manifest['video'];frames=sum(round(s['duration']*v['fps']) for s in manifest['shots']);expected=frames/v['fps']
@@ -127,14 +130,14 @@ def qa(path,manifest):
             'resolution':[v['width'],v['height']],'fps':v['fps'],
             'artistic_review':'required'}
 
-def deliver(work,device,blender,music=None,music_license=None,approve=False):
+def deliver(work,device,blender,music=None,music_license=None,approve=False,**options):
     if not approve:raise ValueError('Render completo requiere --approve tras revisar muestras y presupuesto')
     work,state,project,data=prepared(work)
     if music and not music_license:raise ValueError('Indica licencia/autorización de la música')
     delivery=work/'delivery';delivery.mkdir(exist_ok=True)
     atomic_json(delivery/'qa.json',{'state':'rendering','technical_pass':False})
     try:
-        render(project,work/'renders',state['quality'],device,blender,burn_captions=True)
+        render(project,work/'renders',state['quality'],device,blender,burn_captions=True,**options)
         status=read_json(work/'renders'/data['id']/state['quality']/'status.json')
         source=status.get('captioned',status['final']);target=delivery/'video.mp4'
         mux(source,state['audio']['track'],target,music,music_license)
@@ -143,6 +146,8 @@ def deliver(work,device,blender,music=None,music_license=None,approve=False):
                       music_license=music_license,audio=state['audio'],
                       quality_warnings=[s.get('quality_warning') for s in status['shots'] if s.get('quality_warning')])
         atomic_json(delivery/'qa.json',result)
+    except KeyboardInterrupt:
+        atomic_json(delivery/'qa.json',{'state':'interrupted','technical_pass':False});raise
     except Exception as exc:
         atomic_json(delivery/'qa.json',{'state':'error','technical_pass':False,'error':str(exc)})
         raise
@@ -154,9 +159,15 @@ def main():
     d=sub.add_parser('draft');d.add_argument('--text',required=True);d.add_argument('--out',required=True);d.add_argument('--id',required=True);d.add_argument('--title',required=True);d.add_argument('--theme',choices=tuple(CATALOG),default='watermill')
     q=sub.add_parser('plan');q.add_argument('--script',required=True);q.add_argument('--mode',choices=tuple(RESOLUTIONS),default='preview')
     a=sub.add_parser('prepare');a.add_argument('--script',required=True);a.add_argument('--work',required=True);a.add_argument('--mode',choices=tuple(RESOLUTIONS),default='preview');a.add_argument('--tts',choices=['off','espeak'],default='off');a.add_argument('--voice-language',default='es');a.add_argument('--audio-root',help='Carpeta privada de audio autorizada; por defecto la del guion')
-    for name in ('sample','stills','render'):
+    for name in ('sample','probe','stills','render'):
         b=sub.add_parser(name);b.add_argument('--work',required=True);b.add_argument('--device',choices=['CPU','GPU'],default='CPU');b.add_argument('--blender',default=os.environ.get('BLENDER','blender'))
-        if name=='sample':b.add_argument('--shot')
+        b.add_argument('--gpu-backend',choices=['AUTO','OPTIX','CUDA','HIP','ONEAPI','METAL'],default='AUTO')
+        b.add_argument('--batch-size',type=int,default=0)
+        g=b.add_mutually_exclusive_group()
+        g.add_argument('--persistent',dest='persistent',action='store_true',default=None)
+        g.add_argument('--no-persistent',dest='persistent',action='store_false')
+        if name in ('sample','probe'):b.add_argument('--shot')
+        if name=='probe':b.add_argument('--frames',type=int,default=2)
         if name=='render':b.add_argument('--approve',action='store_true');b.add_argument('--music');b.add_argument('--music-license')
     a=p.parse_args()
     if a.command=='draft':
@@ -164,9 +175,12 @@ def main():
         out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True);atomic_json(out,script);r={'script':str(out),'shots':len(script['shots'])}
     elif a.command=='plan':r=compile_script(read_json(a.script),a.mode)
     elif a.command=='prepare':r=prepare_project(a.script,a.work,a.mode,a.tts,a.voice_language,a.audio_root)
-    elif a.command=='sample':r=sample(a.work,a.device,a.blender,a.shot)
-    elif a.command=='stills':r=review(a.work,a.device,a.blender)
-    else:r=deliver(a.work,a.device,a.blender,a.music,a.music_license,a.approve)
+    else:
+        options=dict(gpu_backend=a.gpu_backend,batch_size=a.batch_size,persistent=a.persistent)
+        if a.command=='sample':r=sample(a.work,a.device,a.blender,a.shot,**options)
+        elif a.command=='probe':r=probe(a.work,a.device,a.blender,a.shot,a.frames,**options)
+        elif a.command=='stills':r=review(a.work,a.device,a.blender,**options)
+        else:r=deliver(a.work,a.device,a.blender,a.music,a.music_license,a.approve,**options)
     print(json.dumps(r,indent=2,ensure_ascii=False))
 
 if __name__=='__main__':main()

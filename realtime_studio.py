@@ -118,7 +118,9 @@ def run(work,archive,*,probe=None,shot_id=None,chromium=None,quality='final',app
         if any(j[2] for j in jobs):
             from playwright.sync_api import sync_playwright
             with sync_playwright() as p:
+                launch_started=time.monotonic()
                 browser=p.chromium.launch(**browser_options(chromium))
+                status['browser_launch_seconds']=round(time.monotonic()-launch_started,3)
                 try:
                     for config,frames,missing,item,directory in jobs:
                         if not missing:item['state']='cached';continue
@@ -134,6 +136,8 @@ def run(work,archive,*,probe=None,shot_id=None,chromium=None,quality='final',app
                             item['renderer']=info['webgl'];item['engine_quality']=info['calidad']
                             atomic_json(directory/'renderer.json',{'renderer':item['renderer'],'engine_quality':item['engine_quality']})
                             if errors:raise RuntimeError('Error de navegador: '+errors[0])
+                            item['setup_seconds']=round(time.monotonic()-item_started,3)
+                            capture_started=time.monotonic()
                             for f in missing:
                                 jpg=base64.b64decode(page.evaluate('t=>captura(t,0.95)',(f-1)/fps),validate=True)
                                 target=directory/f'frame_{f:06d}.jpg';tmp=target.with_suffix('.partial.jpg');tmp.write_bytes(jpg)
@@ -141,6 +145,8 @@ def run(work,archive,*,probe=None,shot_id=None,chromium=None,quality='final',app
                                 if errors:raise RuntimeError('Error de navegador: '+errors[0])
                                 tmp.replace(target);item['completed']+=1;item['rendered']+=1
                                 report()
+                            item['capture_seconds']=round(time.monotonic()-capture_started,3)
+                            item['seconds_per_new_frame']=round(item['capture_seconds']/item['rendered'],3)
                             item['wall_seconds']=round(time.monotonic()-item_started,2);item['state']='done'
                         finally:page.close()
                 finally:browser.close()

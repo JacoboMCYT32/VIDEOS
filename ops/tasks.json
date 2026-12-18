@@ -251,8 +251,9 @@
       "depends_on": [
         "AFS-018"
       ],
-      "evidence": "Adaptador original, escena de molino, CLI con sonda, caché y entrega; cuaderno CPU Colab y pruebas unitarias. Ver docs/REALTIME.md.",
-      "limitation": "Sin ejecución Chromium local; rendimiento y resultado visual pendientes de medición real por el productor. CPU reduce escala interna 3D. No subir ZIP privado."
+      "evidence": "Adaptador original, escena de molino, CLI con sonda, caché y entrega; cuaderno CPU Colab y pruebas unitarias. Ver docs/REALTIME.md. Diagnóstico adicional en PR #10, rama chatgpt/afs-019-probe-metrics, SHA 761128578b128d0aca31145f409489b210b9b98c: separación de arranque, preparación y captura. Pruebas aún no ejecutadas.",
+      "limitation": "Sin ejecución Chromium local; rendimiento y resultado visual pendientes de medición real por el productor. CPU reduce escala interna 3D. No subir ZIP privado.",
+      "next_step": "Revisar PR #10, ejecutar python -m unittest discover -s tests -v y sondas m001/m004 en Colab con ZIP privado; no duplicar el cambio."
     },
     {
       "id": "AFS-020",

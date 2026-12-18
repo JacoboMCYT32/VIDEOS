@@ -15,4 +15,16 @@
 | Auditoría limitada por cuota de Claude | AFS-016 | Informe recibido; base histórica V2.6, contrastado con V3.0 |
 | V3.1: correcciones técnicas y validación | AFS-017 | Revisión local; pendiente Colab y aprobación |
 
-No se da por aprobada una versión sin revisión visual del productor. Siguiente: ejecutar una muestra V3.1 m004 en Colab, compartir metadatos y aprobar un render corto. Evaluar EEVEE Next solo con prueba real, sin sustituir Cycles automáticamente. Fuente detallada: [ops/tasks.json](ops/tasks.json).
+| V3.2: eficiencia, calibración, recuperación | AFS-018 | Revisión local; GPU/Colab pendiente |
+| V3.3: personajes y entornos avanzados | AFS-019 | Planificado |
+| V3.4: actuación y primer Short | AFS-020 | Planificado: puerta visual y QA 1080×1920 |
+| V3.5: biblioteca reutilizable | — | Planificado |
+| V3.6: postproducción, voz y sonido | — | Planificado |
+| V3.7: continuidad y relatos más largos | — | Planificado |
+| V4.0: estudio integrado | — | Planificado |
+
+No se da por aprobada una versión sin revisión visual del productor. V3.2:
+medir en Colab T4 antes de decidir el coste real. V3.3–V3.4: primer Short
+original publicable solo tras aprobar ritmo, dirección, voz, calidad y derechos
+de recursos. Evaluar EEVEE Next como opción explícita con comparación artística;
+no reemplazar Cycles automáticamente. Fuente detallada: [ops/tasks.json](ops/tasks.json).

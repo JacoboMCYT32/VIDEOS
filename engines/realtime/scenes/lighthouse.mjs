@@ -1,3 +1,5 @@
+import {createProps} from './props.mjs';
+import {createVegetation} from './vegetation.mjs';
 // Original procedural environment; independent of the actor/camera modules.
 // Y up. Caller supplies the private engine context and seeded random function.
 export function buildLighthouse(T, ctx, seed=42) {
@@ -24,6 +26,13 @@ export function buildLighthouse(T, ctx, seed=42) {
     const o=mesh(new T.DodecahedronGeometry(.4+rng()*.7),stone,Math.cos(a)*r,-.15,Math.sin(a)*r);
     o.scale.set(1,.6,1.2);o.rotation.y=rng()*6.28;
   }
+  const props=createProps(T,ctx), vegetation=createVegetation(T,ctx,seed+1);
+  function place(o,x,z,y=.8){o.position.set(x,y,z);root.add(o);return o;}
+  place(props.bench(),-2.8,1.1).rotation.y=.3;
+  place(props.crate(),2.2,-1.8);
+  place(props.barrel(),2.8,-1.8);
+  for(let i=0;i<24;i++){const x=(rng()-.5)*10,z=(rng()-.5)*8;if(Math.abs(x)<2.5 && Math.abs(z)<3)continue;place(vegetation.tuft(),x,z);}
+  for(const [x,z,h] of [[-4,-3,1.6],[4,-3,2],[-4,2,1.3]])place(vegetation.tree(h),x,z);
   const tower=new T.Group();tower.position.set(0,.8,-1);root.add(tower);
   for(let i=0;i<6;i++)cyl(.85-i*.055,.905-i*.055,.7,i%2?red:white,0,.35+i*.7,0,tower);
   cyl(1.05,1.05,.15,dark,0,4.28,0,tower);
